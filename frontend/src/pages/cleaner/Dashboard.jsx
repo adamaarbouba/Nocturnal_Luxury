@@ -46,7 +46,7 @@ export default function CleanerDashboard() {
     <Layout>
       <Aurora />
       <div className="relative z-10">
-        <Breadcrumbs links={[{ label: 'Cleaner Dashboard', url: '/cleaner' }]} />
+        <Breadcrumbs links={[{ label: 'Cleaner Dashboard', url: '/cleaner/dashboard' }]} />
 
         <PageHeader eyebrow="Housekeeping" title="Assigned Cleaning Tasks">
           <div className="glass hairline rounded-2xl px-7 py-4 flex items-center gap-5">

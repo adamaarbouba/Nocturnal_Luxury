@@ -39,7 +39,7 @@ export default function InspectorDashboard() {
     <Layout>
       <Aurora />
       <div className="relative z-10">
-        <Breadcrumbs links={[{ label: 'Inspector Dashboard', url: '/inspector' }]} />
+        <Breadcrumbs links={[{ label: 'Inspector Dashboard', url: '/inspector/dashboard' }]} />
 
         <PageHeader eyebrow="Quality Control" title="Inspection Hub" subtitle="Review and adjudicate rooms processed by the cleaning staff" />
 

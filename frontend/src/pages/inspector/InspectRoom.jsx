@@ -48,7 +48,7 @@ export default function InspectorInspectRoom() {
         severity: action === 'rejected' ? severity : undefined,
         priority: action === 'maintenance' ? priority : undefined,
       })
-      navigate('/inspector')
+      navigate('/inspector/dashboard')
     } catch (err) {
       setError(err.response?.data?.error || 'Something went wrong.')
       setSubmitting(false)
@@ -61,7 +61,7 @@ export default function InspectorInspectRoom() {
       <Layout>
         <div className="max-w-2xl mx-auto py-12 relative z-10">
           <Alert variant="error" dismissible={false}>{error}</Alert>
-          <Link to="/inspector" className="link-underline text-[#b58290] hover:text-[#EAD3CD] mt-6 inline-block">Back to Dashboard</Link>
+          <Link to="/inspector/dashboard" className="link-underline text-[#b58290] hover:text-[#EAD3CD] mt-6 inline-block">Back to Dashboard</Link>
         </div>
       </Layout>
     )
@@ -78,7 +78,7 @@ export default function InspectorInspectRoom() {
       <Aurora />
       <div className="relative z-10 max-w-5xl mx-auto">
         <Breadcrumbs links={[
-          { label: 'Inspector Dashboard', url: '/inspector' },
+          { label: 'Inspector Dashboard', url: '/inspector/dashboard' },
           { label: `Inspection: Room ${room.room_number}`, url: '#' },
         ]} />
 
@@ -173,7 +173,7 @@ export default function InspectorInspectRoom() {
                       {submitting && <span className="spinner" aria-hidden="true" />}
                       {submitting ? 'Submitting…' : 'Submit Adjudication'}
                     </button>
-                    <Link to="/inspector" className="press px-8 py-4 text-[#CFCBCA] hover:text-[#EAD3CD] bg-[#EAD3CD]/5 border border-[#EAD3CD]/15 hover:bg-[#EAD3CD]/10 font-bold rounded-xl transition-all uppercase text-[11px] flex items-center justify-center" style={{ letterSpacing: '0.22em' }}>
+                    <Link to="/inspector/dashboard" className="press px-8 py-4 text-[#CFCBCA] hover:text-[#EAD3CD] bg-[#EAD3CD]/5 border border-[#EAD3CD]/15 hover:bg-[#EAD3CD]/10 font-bold rounded-xl transition-all uppercase text-[11px] flex items-center justify-center" style={{ letterSpacing: '0.22em' }}>
                       Cancel
                     </Link>
                   </div>

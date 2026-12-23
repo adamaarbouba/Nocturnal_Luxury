@@ -34,7 +34,7 @@ export default function CleanerCompleteRoom() {
     setFieldError('')
     try {
       await api.post(`/cleaner/rooms/${id}/complete`, { action, notes })
-      navigate('/cleaner')
+      navigate('/cleaner/dashboard')
     } catch (err) {
       if (err.response?.status === 422) setFieldError(err.response.data.errors?.notes?.[0] || '')
       else setError(err.response?.data?.error || 'Something went wrong.')
@@ -48,7 +48,7 @@ export default function CleanerCompleteRoom() {
       <Layout>
         <div className="max-w-2xl mx-auto py-12 relative z-10">
           <Alert variant="error" dismissible={false}>{error}</Alert>
-          <Link to="/cleaner" className="link-underline text-[#b58290] hover:text-[#EAD3CD] mt-6 inline-block">Back to Dashboard</Link>
+          <Link to="/cleaner/dashboard" className="link-underline text-[#b58290] hover:text-[#EAD3CD] mt-6 inline-block">Back to Dashboard</Link>
         </div>
       </Layout>
     )
@@ -63,8 +63,8 @@ export default function CleanerCompleteRoom() {
     <Layout>
       <Aurora />
       <div className="relative z-10 max-w-4xl mx-auto">
-        <Breadcrumbs links={[{ label: 'Cleaner Dashboard', url: '/cleaner' }, { label: `Room ${room.room_number}`, url: '#' }]} />
-        <BackLink to="/cleaner">Back to Dashboard</BackLink>
+        <Breadcrumbs links={[{ label: 'Cleaner Dashboard', url: '/cleaner/dashboard' }, { label: `Room ${room.room_number}`, url: '#' }]} />
+        <BackLink to="/cleaner/dashboard">Back to Dashboard</BackLink>
 
         {error && <div className="mb-6"><Alert variant="error">{error}</Alert></div>}
 
@@ -148,7 +148,7 @@ export default function CleanerCompleteRoom() {
               ))}
             </div>
 
-            <Link to="/cleaner"
+            <Link to="/cleaner/dashboard"
               className="press block w-full text-center px-6 py-3.5 rounded-xl text-sm font-semibold text-[#CFCBCA] hover:text-[#EAD3CD] bg-[#EAD3CD]/5 border border-[#EAD3CD]/15 hover:bg-[#EAD3CD]/10 transition">
               Cancel
             </Link>
