@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api from '../../../lib/api'
 import Layout from '../../../components/Layout'
-import Breadcrumbs from '../../../components/Breadcrumbs'
 import Icon from '../../../components/Icon'
 import { fmtDate } from './../fmt'
+import { Ambient, PageHeader, Stars, PageSkeleton, NotFound, CtaLink } from '../ui'
 
 export default function GuestReviewsShow() {
   const { id } = useParams()
@@ -14,104 +14,101 @@ export default function GuestReviewsShow() {
     api.get(`/guest/reviews/${id}`).then(res => setReview(res.data.review)).catch(() => setReview(false))
   }, [id])
 
-  if (review === null) return <Layout><p className="text-[#CFCBCA]">Loading…</p></Layout>
-  if (review === false) return <Layout><p className="text-[#CFCBCA]">Review not found.</p></Layout>
+  if (review === null) return <Layout><PageSkeleton variant="split" /></Layout>
+  if (review === false) return <Layout><NotFound>Review not found.</NotFound></Layout>
 
   const booking = review.booking
+  const k = 'eyebrow !text-[0.58rem] !tracking-[0.22em] !text-[#CFCBCA]/60'
 
   return (
     <Layout>
-      <div className="max-w-5xl mx-auto px-6 py-12">
-        <div className="mb-12">
-          <Breadcrumbs links={[
-            { label: 'My Reviews', url: '/guest/reviews' },
-            { label: 'Review Details', url: '#' },
-          ]} />
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className="lg:col-span-4 space-y-8 order-2 lg:order-1">
-            <div className="p-8 rounded-2xl bg-[#383537] border border-[#4E3B46] shadow-xl space-y-8 sticky top-8">
-              <header className="space-y-2">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A0717F]">Establishment</p>
-                <h1 className="text-2xl font-bold font-serif text-[#EAD3CD] leading-tight">{review.hotel?.name}</h1>
-                <p className="text-[10px] text-[#CFCBCA] uppercase tracking-widest">{review.hotel?.city}, {review.hotel?.country}</p>
-              </header>
-
-              <div className="space-y-6 pt-6 border-t border-[#4E3B46]">
-                <div className="flex justify-between items-center">
-                  <span className="text-[10px] uppercase tracking-widest text-[#CFCBCA]">Reservation</span>
-                  <span className="text-xs font-medium text-[#EAD3CD]">#{review.booking_id}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[10px] uppercase tracking-widest text-[#CFCBCA]">Stay Period</span>
-                  <span className="text-xs font-medium text-[#EAD3CD]">{fmtDate(booking?.check_in_date, { month: 'short', day: '2-digit' })} — {fmtDate(booking?.check_out_date, { day: '2-digit', year: 'numeric' })}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[10px] uppercase tracking-widest text-[#CFCBCA]">Status</span>
-                  <span className={`px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest ${booking?.status === 'completed'
-                    ? 'bg-green-500/10 text-green-400 border border-green-500/20'
-                    : 'bg-[#2A2729] text-[#CFCBCA] border border-[#4E3B46]'}`}>
-                    {booking?.status}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-xl bg-[#2A2729] border border-[#4E3B46] space-y-3">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#CFCBCA]/60">Room Segment</p>
-                {review.room ? (
-                  <div className="flex items-center gap-3">
-                    <Icon name="building" size="sm" className="text-[#A0717F]" />
-                    <p className="text-xs text-[#EAD3CD] font-medium">Room {review.room.room_number} ({review.room.room_type})</p>
-                  </div>
-                ) : (
-                  <p className="text-xs text-[#CFCBCA] italic">Not specified</p>
-                )}
-              </div>
-            </div>
+      <div className="relative">
+        <Ambient />
+        <div className="relative max-w-5xl mx-auto">
+          <div className="mb-8">
+            <PageHeader
+              crumbs={[
+                { label: 'My Reviews', url: '/guest/reviews' },
+                { label: 'Review Details', url: '#' },
+              ]}
+              eyebrow="Reflections" title={review.hotel?.name} />
           </div>
-
-          <div className="lg:col-span-8 space-y-12 order-1 lg:order-2">
-            <div className="p-10 lg:p-12 rounded-3xl bg-[#2A2729] border border-[#4E3B46] shadow-2xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-8 opacity-5">
-                <Icon name="sparkles" size="2xl" className="text-[#A0717F]" />
-              </div>
-
-              <div className="space-y-12">
-                <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                  <div className="space-y-2">
-                    <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#A0707F]">Reflections</p>
-                    <h2 className="text-4xl font-bold font-serif text-[#EAD3CD]">Overall Impression</h2>
-                  </div>
-                  <div className="flex flex-col items-end gap-1">
-                    <div className="flex gap-1">
-                      {[1, 2, 3, 4, 5].map(i => (
-                        <Icon key={i} name="star" size="md" className={i <= review.rating ? 'text-[#A0717F] fill-[#A0717F]' : 'text-[#4E3B46] fill-transparent'} />
-                      ))}
-                    </div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#CFCBCA] opacity-60">{review.rating} / 5 Excellence</p>
-                  </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+            <div className="lg:col-span-4 order-2 lg:order-1 animate-slide-left" style={{ '--i': 3 }}>
+              <div className="glass-strong hairline p-7 sm:p-8 rounded-[1.75rem] space-y-8 lg:sticky lg:top-24">
+                <header className="space-y-2">
+                  <p className="eyebrow !text-[0.6rem]">Establishment</p>
+                  <h2 className="font-serif text-3xl font-semibold text-[#EAD3CD] leading-tight">{review.hotel?.name}</h2>
+                  <p className="text-[11px] text-[#CFCBCA]/70 uppercase tracking-[0.18em]">{review.hotel?.city}, {review.hotel?.country}</p>
                 </header>
 
-                <div className="space-y-6">
-                  <p className="text-xl lg:text-2xl font-serif italic text-[#EAD3CD] leading-relaxed relative">
-                    <span className="absolute -left-6 -top-4 text-4xl text-[#A0717F]/20 font-serif">&ldquo;</span>
-                    {review.comment}
-                    <span className="text-4xl text-[#A0717F]/20 font-serif inline-block translate-y-2">&rdquo;</span>
-                  </p>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-[#CFCBCA]/30">Narrative Published on {fmtDate(review.created_at)}</p>
+                <div className="space-y-5 pt-6 border-t border-[#EAD3CD]/10">
+                  <div className="flex justify-between items-center gap-3">
+                    <span className={k}>Reservation</span>
+                    <span className="text-sm font-medium text-[#EAD3CD]">#{review.booking_id}</span>
+                  </div>
+                  <div className="flex justify-between items-center gap-3">
+                    <span className={k}>Stay Period</span>
+                    <span className="text-sm font-medium text-[#EAD3CD] text-right">{fmtDate(booking?.check_in_date, { month: 'short', day: '2-digit' })} — {fmtDate(booking?.check_out_date, { day: '2-digit', year: 'numeric' })}</span>
+                  </div>
+                  <div className="flex justify-between items-center gap-3">
+                    <span className={k}>Status</span>
+                    <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border ${booking?.status === 'completed'
+                      ? 'bg-emerald-400/10 text-emerald-300 border-emerald-300/30'
+                      : 'bg-[#EAD3CD]/8 text-[#CFCBCA] border-[#EAD3CD]/20'}`}>
+                      {booking?.status}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-[#1A1515]/35 border border-[#EAD3CD]/10 space-y-3">
+                  <p className={k}>Room Segment</p>
+                  {review.room ? (
+                    <div className="flex items-center gap-3">
+                      <Icon name="building" size="sm" className="text-[#b58290]" />
+                      <p className="text-sm text-[#EAD3CD] font-medium">Room {review.room.room_number} ({review.room.room_type})</p>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-[#CFCBCA] italic">Not specified</p>
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-6 pt-6">
-              <Link to="/guest/reviews"
-                className="px-10 py-5 rounded-2xl bg-[#A0717F] hover:bg-[#8F6470] text-white font-bold uppercase tracking-[0.3em] text-xs transition-all duration-500 shadow-xl transform hover:-translate-y-1">
-                Return to Gallery
-              </Link>
-              <Link to="/guest/bookings"
-                className="px-10 py-5 rounded-2xl border border-[#4E3B46] text-[#CFCBCA] hover:text-[#EAD3CD] hover:bg-[#383537] transition-all duration-500 text-xs font-bold uppercase tracking-widest">
-                Manage Bookings
-              </Link>
+            <div className="lg:col-span-8 space-y-8 order-1 lg:order-2">
+              <div className="animate-fade-up glass hairline p-7 sm:p-10 lg:p-12 rounded-[2rem] relative overflow-hidden" style={{ '--i': 3 }}>
+                <div aria-hidden="true" className="absolute -top-20 -right-20 w-72 h-72 rounded-full blur-3xl opacity-60" style={{ background: 'radial-gradient(circle, rgba(160,113,127,0.35), transparent 70%)' }} />
+                <div className="absolute top-6 right-6 opacity-10 pointer-events-none">
+                  <Icon name="sparkles" size="2xl" className="text-[#d9b0bb]" />
+                </div>
+
+                <div className="relative space-y-10">
+                  <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div className="space-y-2">
+                      <p className="eyebrow">Reflections</p>
+                      <h2 className="display-md !text-4xl">Overall Impression</h2>
+                    </div>
+                    <div className="flex flex-col sm:items-end gap-2">
+                      <Stars value={review.rating} size="w-7 h-7" />
+                      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#CFCBCA]/70">{review.rating} / 5 Excellence</p>
+                    </div>
+                  </header>
+
+                  <div className="space-y-6">
+                    <p className="text-2xl lg:text-3xl font-serif italic text-[#EAD3CD] leading-relaxed relative pl-6 sm:pl-10 break-words">
+                      <span className="absolute left-0 -top-3 text-6xl sm:text-7xl text-[#b58290]/30 font-serif leading-none">&ldquo;</span>
+                      {review.comment}
+                      <span className="text-5xl text-[#b58290]/30 font-serif inline-block translate-y-3 ml-1 leading-none">&rdquo;</span>
+                    </p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-[#CFCBCA]/45">Narrative Published on {fmtDate(review.created_at)}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="animate-fade-up flex flex-col sm:flex-row items-stretch sm:items-center gap-4" style={{ '--i': 5 }}>
+                <CtaLink to="/guest/reviews">Return to Gallery</CtaLink>
+                <CtaLink to="/guest/bookings" variant="ghost">Manage Bookings</CtaLink>
+              </div>
             </div>
           </div>
         </div>

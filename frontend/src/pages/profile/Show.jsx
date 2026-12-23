@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import api from '../../lib/api'
 import Layout from '../../components/Layout'
+import Icon from '../../components/Icon'
 import { dashboardPathFor } from '../../context/AuthContext'
+import { Ambient, PageHeader, Avatar, CtaLink } from '../guest/ui'
 
 const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const monthLong = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -53,147 +55,120 @@ export default function ProfileShow() {
   if (!user) {
     return (
       <Layout>
-        <div className="py-24 text-center text-mist">Loading…</div>
+        <div role="status" aria-label="Loading" className="max-w-4xl mx-auto">
+          <div className="skeleton h-3 w-28 mb-5" />
+          <div className="skeleton h-14 w-2/3 mb-10" />
+          <div className="glass rounded-[1.75rem] p-8 flex gap-6 items-center mb-8">
+            <div className="skeleton w-28 h-28 !rounded-full shrink-0" />
+            <div className="flex-1 space-y-3"><div className="skeleton h-7 w-1/2" /><div className="skeleton h-4 w-2/3" /><div className="skeleton h-3 w-1/3" /></div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6"><div className="skeleton h-28" /><div className="skeleton h-28" /><div className="skeleton h-28" /></div>
+          <span className="sr-only">Loading…</span>
+        </div>
       </Layout>
     )
   }
 
   const isAdmin = user.role?.slug === 'admin'
+  const info = [
+    ['Full Name', user.name, 'user'],
+    ['Email Address', user.email, 'mail'],
+    ['Phone Number', user.phone ?? '—', 'phone'],
+    ['Member Since', formatDate(user.created_at, monthLong), 'calendar'],
+  ]
+  const actions = [
+    ['/profile/edit', 'Edit Profile', 'Update your name, email, and phone', 'user', false],
+    ['/profile/password', 'Change Password', 'Update your password for security', 'lock', false],
+  ]
 
   return (
     <Layout>
-      {/* Main Content */}
-      <div style={{ backgroundColor: 'transparent', minHeight: '100vh' }}>
-        <div className="max-w-3xl mx-auto px-4 py-12">
-          {/* Header */}
-          <div className="flex justify-between items-center mb-8">
-            <h2 className="text-3xl font-bold text-[#EAD3CD]">Account Settings</h2>
-            <Link to={dashboardPathFor(user)} className="text-white font-semibold px-4 py-2 rounded transition"
-              style={{ backgroundColor: '#A0717F' }}
-              onMouseOver={e => (e.currentTarget.style.backgroundColor = '#8F6470')}
-              onMouseOut={e => (e.currentTarget.style.backgroundColor = '#A0717F')}>
-              ← Back to Dashboard
-            </Link>
-          </div>
+      <div className="relative">
+        <Ambient />
+        <div className="relative max-w-4xl mx-auto">
+          <PageHeader eyebrow="Your Profile" title={<>Account <span className="text-gradient-rose">Settings</span></>}
+            actions={<CtaLink to={dashboardPathFor(user)} variant="ghost" icon="arrow-left">Back to Dashboard</CtaLink>} />
 
           {success && (
-            <div className="border rounded-lg p-4 mb-8"
-              style={{ backgroundColor: 'rgba(234, 211, 205, 0.1)', borderColor: '#4E3B46', color: '#A0717F' }}>
+            <div className="animate-fade-up relative overflow-hidden rounded-2xl p-4 pl-6 mb-8 border border-emerald-300/30 bg-emerald-400/10 text-emerald-200 flex items-center gap-3" role="status">
+              <span className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-300" />
               <p className="font-semibold">✓ {success}</p>
             </div>
           )}
 
           {/* Profile Card */}
-          <div className="rounded-2xl shadow-sm p-8 mb-8 border border-transparent hover:shadow-lg transition"
-            style={{ backgroundColor: '#383537', borderColor: '#4E3B46' }}>
+          <div className="animate-fade-up glass-strong hairline relative overflow-hidden rounded-[2rem] p-6 sm:p-10 mb-8" style={{ '--i': 2 }}>
+            <div aria-hidden="true" className="absolute -top-24 -right-24 w-80 h-80 rounded-full blur-3xl opacity-60" style={{ background: 'radial-gradient(circle, rgba(160,113,127,0.4), transparent 70%)' }} />
             {/* User Avatar Section */}
-            <div className="flex items-center gap-6 mb-8 pb-8" style={{ borderBottom: '1px solid #4E3B46' }}>
-              <div className="w-24 h-24 flex items-center justify-center rounded-full text-white text-4xl font-bold"
-                style={{ background: 'linear-gradient(135deg, #A0717F, #4E3B46)' }}>
-                {user.name.charAt(0).toUpperCase()}
-              </div>
-              <div>
-                <h3 className="text-2xl font-bold text-[#EAD3CD]">{user.name}</h3>
-                <p className="text-[#CFCBCA]">{user.email}</p>
-                <p className="text-sm text-[#CFCBCA] mt-2" style={{ opacity: 0.8 }}>
-                  <strong>{user.role?.slug ? user.role.slug.charAt(0).toUpperCase() + user.role.slug.slice(1) : ''}</strong> Account • Member since{' '}
+            <div className="relative flex flex-col sm:flex-row items-center sm:items-center gap-6 sm:gap-8 mb-9 pb-9 text-center sm:text-left border-b border-[#EAD3CD]/10">
+              <Avatar name={user.name} />
+              <div className="min-w-0">
+                <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-[#EAD3CD] leading-tight break-words">{user.name}</h3>
+                <p className="text-[#CFCBCA] break-all">{user.email}</p>
+                <p className="text-sm text-[#CFCBCA]/80 mt-3">
+                  <strong className="eyebrow !text-[0.62rem] !tracking-[0.25em]">{user.role?.slug ? user.role.slug.charAt(0).toUpperCase() + user.role.slug.slice(1) : ''}</strong> Account • Member since{' '}
                   {formatDate(user.created_at, monthShort)}
                 </p>
               </div>
             </div>
 
             {/* Profile Information Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-              {/* Name */}
-              <div>
-                <label className="block text-sm font-semibold text-[#CFCBCA] mb-2">Full Name</label>
-                <p className="text-lg p-3 rounded" style={{ backgroundColor: '#2A2729', color: '#CFCBCA' }}>
-                  {user.name}</p>
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="block text-sm font-semibold text-[#CFCBCA] mb-2">Email Address</label>
-                <p className="text-lg p-3 rounded" style={{ backgroundColor: '#2A2729', color: '#CFCBCA' }}>
-                  {user.email}</p>
-              </div>
-
-              {/* Phone */}
-              <div>
-                <label className="block text-sm font-semibold text-[#CFCBCA] mb-2">Phone Number</label>
-                <p className="text-lg p-3 rounded" style={{ backgroundColor: '#2A2729', color: '#CFCBCA' }}>
-                  {user.phone ?? '—'}</p>
-              </div>
-
-              {/* Member Since */}
-              <div>
-                <label className="block text-sm font-semibold text-[#CFCBCA] mb-2">Member Since</label>
-                <p className="text-lg p-3 rounded" style={{ backgroundColor: '#2A2729', color: '#CFCBCA' }}>
-                  {formatDate(user.created_at, monthLong)}</p>
-              </div>
+            <div className="relative grid grid-cols-1 md:grid-cols-2 gap-5 mb-2">
+              {info.map(([label, value, icon], i) => (
+                <div key={label} className="animate-fade-up rounded-2xl p-4 bg-[#1A1515]/35 border border-[#EAD3CD]/10" style={{ '--i': i + 3 }}>
+                  <label className="flex items-center gap-2 eyebrow !text-[0.6rem] !tracking-[0.25em] mb-2"><Icon name={icon} size="xs" />{label}</label>
+                  <p className="text-lg text-[#EAD3CD] break-words">{value}</p>
+                </div>
+              ))}
             </div>
 
             {/* Action Buttons */}
             {isAdmin && (
-              <div className="pt-6 flex gap-4" style={{ borderTop: '1px solid #4E3B46' }}>
-                <Link to="/profile/edit"
-                  className="inline-block text-white font-semibold px-6 py-3 rounded-lg transition"
-                  style={{ backgroundColor: '#A0717F' }}
-                  onMouseOver={e => (e.currentTarget.style.backgroundColor = '#8F6470')}
-                  onMouseOut={e => (e.currentTarget.style.backgroundColor = '#A0717F')}>
-                  Edit Profile
-                </Link>
-                <Link to="/profile/password"
-                  className="inline-block text-white font-semibold px-6 py-3 rounded-lg transition"
-                  style={{ backgroundColor: '#A0717F' }}
-                  onMouseOver={e => (e.currentTarget.style.backgroundColor = '#8F6470')}
-                  onMouseOut={e => (e.currentTarget.style.backgroundColor = '#A0717F')}>
-                  Change Password
-                </Link>
+              <div className="relative pt-7 mt-7 flex flex-col sm:flex-row gap-4 border-t border-[#EAD3CD]/10">
+                <CtaLink to="/profile/edit">Edit Profile</CtaLink>
+                <CtaLink to="/profile/password" variant="ghost">Change Password</CtaLink>
               </div>
             )}
           </div>
 
           {/* Account Statistics */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="bg-[#383537] rounded-2xl shadow-sm p-6 text-center border border-transparent hover:shadow-lg transition">
-              <p className="text-[#CFCBCA] text-sm font-semibold mb-2">Total Bookings</p>
-              <p className="text-3xl font-bold text-[#EAD3CD]">{stats.bookings}</p>
-            </div>
-            <div className="bg-[#383537] rounded-2xl shadow-sm p-6 text-center border border-transparent hover:shadow-lg transition">
-              <p className="text-[#CFCBCA] text-sm font-semibold mb-2">Reviews Written</p>
-              <p className="text-3xl font-bold text-[#EAD3CD]">{stats.reviews}</p>
-            </div>
-            <div className="bg-[#383537] rounded-2xl shadow-sm p-6 text-center border border-transparent hover:shadow-lg transition">
-              <p className="text-[#CFCBCA] text-sm font-semibold mb-2">Account Status</p>
-              <p className="text-xl font-bold">
-                <span className="px-3 py-1 rounded-full text-sm text-[#A0717F]"
-                  style={{ backgroundColor: '#2A2729' }}>Active</span>
-              </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 mb-8">
+            {[['Total Bookings', stats.bookings], ['Reviews Written', stats.reviews]].map(([label, v], i) => (
+              <div key={label} className="animate-fade-up glass hairline hover-lift card-glow rounded-[1.5rem] p-6 text-center" style={{ '--i': i + 5 }}>
+                <p className="eyebrow !text-[0.6rem] mb-3">{label}</p>
+                <p className="font-serif text-6xl font-medium text-[#EAD3CD] leading-none">{v}</p>
+              </div>
+            ))}
+            <div className="animate-fade-up glass hairline hover-lift card-glow rounded-[1.5rem] p-6 text-center" style={{ '--i': 7 }}>
+              <p className="eyebrow !text-[0.6rem] mb-4">Account Status</p>
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-semibold bg-emerald-400/10 text-emerald-300 border border-emerald-300/30">
+                <span className="w-2 h-2 rounded-full bg-emerald-300 animate-glow-pulse" />Active
+              </span>
             </div>
           </div>
 
           {/* Account Actions */}
           {!isAdmin && (
-            <div className="rounded-2xl shadow-sm p-8 border border-transparent hover:shadow-lg transition"
-              style={{ backgroundColor: '#383537' }}>
-              <h3 className="text-lg font-bold text-[#EAD3CD] mb-6">Account Actions</h3>
+            <div className="animate-fade-up glass hairline rounded-[1.75rem] p-6 sm:p-8" style={{ '--i': 8 }}>
+              <h3 className="display-md mb-6">Account Actions</h3>
               <div className="space-y-3">
-                <Link to="/profile/edit" className="block p-4 rounded-lg transition"
-                  style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729' }}>
-                  <h4 className="font-semibold text-[#A0717F]">Edit Profile</h4>
-                  <p className="text-sm text-[#CFCBCA]" style={{ opacity: 0.8 }}>Update your name, email, and phone</p>
-                </Link>
-                <Link to="/profile/password" className="block p-4 rounded-lg transition"
-                  style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729' }}>
-                  <h4 className="font-semibold text-[#A0717F]">Change Password</h4>
-                  <p className="text-sm text-[#CFCBCA]" style={{ opacity: 0.8 }}>Update your password for security</p>
-                </Link>
+                {actions.map(([to, title, text, icon]) => (
+                  <Link key={to} to={to} className="group flex items-center gap-4 p-4 rounded-2xl bg-[#1A1515]/30 border border-[#EAD3CD]/10 hover:border-[#b58290]/50 hover:bg-[#A0717F]/10 transition-all duration-300">
+                    <span className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center border border-[#b58290]/35 bg-[#A0717F]/15 text-[#d9b0bb]"><Icon name={icon} size="sm" /></span>
+                    <span className="flex-1 min-w-0">
+                      <h4 className="font-semibold text-[#EAD3CD]">{title}</h4>
+                      <p className="text-sm text-[#CFCBCA]/75">{text}</p>
+                    </span>
+                    <Icon name="arrow-right" size="sm" className="text-[#b58290] transition-transform duration-300 group-hover:translate-x-1.5" />
+                  </Link>
+                ))}
                 <button type="button" onClick={() => setModalOpen(true)}
-                  className="w-full text-left block p-4 rounded-lg transition"
-                  style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729' }}>
-                  <h4 className="font-semibold text-[#ff8e8b]">Delete Account</h4>
-                  <p className="text-sm text-[#CFCBCA]" style={{ opacity: 0.8 }}>Permanently delete your account</p>
+                  className="group w-full text-left flex items-center gap-4 p-4 rounded-2xl bg-[#1A1515]/30 border border-[#EAD3CD]/10 hover:border-rose-300/50 hover:bg-rose-500/10 transition-all duration-300">
+                  <span className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center border border-rose-300/35 bg-rose-500/10 text-[#ff8e8b]"><Icon name="alert" size="sm" /></span>
+                  <span className="flex-1 min-w-0">
+                    <h4 className="font-semibold text-[#ff8e8b]">Delete Account</h4>
+                    <p className="text-sm text-[#CFCBCA]/75">Permanently delete your account</p>
+                  </span>
                 </button>
               </div>
             </div>
@@ -202,16 +177,15 @@ export default function ProfileShow() {
 
         {/* Delete Account Modal */}
         {modalOpen && (
-          <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center z-50"
+          <div className="animate-fade-in fixed inset-0 flex items-center justify-center z-50 bg-[#1A1515]/70 backdrop-blur-md px-4"
             onClick={() => setModalOpen(false)}>
-            <div className="rounded-2xl shadow-lg p-8 max-w-sm w-full mx-4" onClick={e => e.stopPropagation()}
-              style={{ backgroundColor: '#383537', border: '1px solid #4E3B46' }}>
-              <h3 className="text-xl font-bold text-[#EAD3CD] mb-2">Delete Account</h3>
+            <div className="animate-scale-in glass-strong hairline rounded-[1.75rem] p-7 sm:p-9 max-w-sm w-full" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
+              <span className="w-12 h-12 mb-4 rounded-full flex items-center justify-center border border-rose-300/40 bg-rose-500/10 text-[#ff8e8b]"><Icon name="alert" size="sm" /></span>
+              <h3 className="display-md !text-3xl mb-2">Delete Account</h3>
               <span className="text-sm font-semibold text-[#ff8e8b]">This action cannot be reverted</span>
 
               {errors.length > 0 && (
-                <div className="border rounded-lg p-4 mb-4 mt-4"
-                  style={{ backgroundColor: 'rgba(255, 142, 139, 0.1)', borderColor: '#4E3B46', color: '#ff8e8b' }}>
+                <div className="shake border rounded-xl p-4 mb-4 mt-4 border-rose-300/30 bg-rose-500/10 text-[#ff8e8b]">
                   <ul className="list-disc list-inside text-sm">
                     {errors.map((error, i) => <li key={i}>{error}</li>)}
                   </ul>
@@ -222,23 +196,18 @@ export default function ProfileShow() {
                 <div className="mb-6 mt-6">
                   <input type="password" name="password" value={password}
                     onChange={e => setPassword(e.target.value)}
-                    className={`w-full px-4 py-2 rounded-lg focus:ring-2 focus:border-transparent outline-none transition ${passwordError ? 'border-[#ff8e8b]' : ''}`}
-                    style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729', color: '#CFCBCA' }}
+                    className="field" {...(passwordError ? { 'aria-invalid': 'true' } : {})}
                     placeholder="Enter password" required />
                   {passwordError && <p className="text-[#ff8e8b] text-sm mt-2">{passwordError}</p>}
                 </div>
 
                 <div className="flex gap-3">
                   <button type="button" onClick={() => setModalOpen(false)}
-                    className="flex-1 font-semibold px-4 py-2 rounded-lg transition"
-                    style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729', color: '#CFCBCA' }}>
+                    className="press flex-1 font-semibold px-4 py-3 rounded-full text-[#EAD3CD] bg-[#EAD3CD]/5 border border-[#EAD3CD]/15 hover:bg-[#EAD3CD]/10">
                     Cancel
                   </button>
                   <button type="submit" disabled={deleting}
-                    className="flex-1 text-white font-semibold px-4 py-2 rounded-lg transition"
-                    style={{ backgroundColor: '#b04441' }}
-                    onMouseOver={e => (e.currentTarget.style.backgroundColor = '#853230')}
-                    onMouseOut={e => (e.currentTarget.style.backgroundColor = '#b04441')}>
+                    className="press flex-1 text-white font-semibold px-4 py-3 rounded-full bg-[#b04441] hover:bg-[#c9524e] hover:shadow-[0_10px_30px_-10px_rgba(176,68,65,0.8)]">
                     Delete
                   </button>
                 </div>
