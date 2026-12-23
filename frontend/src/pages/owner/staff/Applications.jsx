@@ -123,8 +123,8 @@ export default function StaffApplications() {
                     <td className={td}>
                       <Pill tone={app.status === 'approved' ? 'green' : 'red'}>{ucfirst(app.status)}</Pill>
                     </td>
-                    <td className={td}>{app.hourly_rate ? `$${money(app.hourly_rate)}` : '—'}</td>
-                    <td className={`${td} text-[#CFCBCA]/60`}>{app.reviewed_at ? timeAgo(app.reviewed_at) : '—'}</td>
+                    <td className={td}>{app.hourly_rate ? `$${money(app.hourly_rate)}` : '-'}</td>
+                    <td className={`${td} text-[#CFCBCA]/60`}>{app.reviewed_at ? timeAgo(app.reviewed_at) : '-'}</td>
                   </tr>
                 ))}
               </tbody>

@@ -76,7 +76,7 @@ export default function GuestReviewsCreate() {
                   <div className="space-y-1">
                     <p className="eyebrow !text-[0.56rem] !text-[#CFCBCA]/55">Period</p>
                     <p className="text-sm text-[#EAD3CD]">
-                      {new Date(booking.check_in_date).toLocaleDateString('en-US', { month: 'short', day: '2-digit' })} — {new Date(booking.check_out_date).toLocaleDateString('en-US', { day: '2-digit', year: 'numeric' })}
+                      {new Date(booking.check_in_date).toLocaleDateString('en-US', { month: 'short', day: '2-digit' })} to {new Date(booking.check_out_date).toLocaleDateString('en-US', { day: '2-digit', year: 'numeric' })}
                     </p>
                   </div>
                 </div>

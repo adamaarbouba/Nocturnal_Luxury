@@ -51,7 +51,7 @@ export default function UsersIndex() {
         <PageHeader eyebrow="System Registry" title="User Directory" subtitle="Manage access, roles, and privileges across the Nocturnal Luxury network">
           <div className="glass hairline rounded-2xl px-7 py-4 text-right">
             <Label>Total Registered</Label>
-            <p className="font-serif text-4xl font-semibold text-[#EAD3CD] mt-1 leading-none">{users?.total != null ? <CountUp value={users.total} duration={900} /> : '—'}</p>
+            <p className="font-serif text-4xl font-semibold text-[#EAD3CD] mt-1 leading-none">{users?.total != null ? <CountUp value={users.total} duration={900} /> : '-'}</p>
           </div>
         </PageHeader>
 

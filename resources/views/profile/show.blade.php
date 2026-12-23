@@ -60,7 +60,7 @@
                     <div>
                         <label class="block text-sm font-semibold text-[#CFCBCA] mb-2">Phone Number</label>
                         <p class="text-lg p-3 rounded" style="background-color: #2A2729; color: #CFCBCA;">
-                            {{ $user->phone ?? '—' }}</p>
+                            {{ $user->phone ?? '-' }}</p>
                     </div>
 
                     <!-- Member Since -->

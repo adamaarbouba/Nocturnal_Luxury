@@ -421,8 +421,8 @@ export default function Welcome() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-16">
               {[
-                ['Tactile Sensation', 'We prioritize materials that beg to be touched — Egyptian cotton, brushed brass, and cold Italian marble beneath bare feet.'],
-                ['Aural Comfort', 'Every NIVADA property is acoustically engineered to ensure absolute silence, protecting your most precious commodity — rest.'],
+                ['Tactile Sensation', 'We prioritize materials that beg to be touched: Egyptian cotton, brushed brass, and cold Italian marble beneath bare feet.'],
+                ['Aural Comfort', 'Every NIVADA property is acoustically engineered to ensure absolute silence, protecting your most precious commodity: rest.'],
               ].map(([t, p]) => (
                 <div key={t} className="glass hairline rounded-3xl p-8 hover-lift card-glow space-y-3">
                   <h3 className="font-serif text-2xl font-semibold uppercase text-[#EAD3CD]" style={{ letterSpacing: '0.12em' }}>{t}</h3>

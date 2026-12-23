@@ -53,7 +53,7 @@ export default function StaffIndex() {
 
       <PageHeader
         eyebrow="Team"
-        title={`Staff — ${hotel.name}`}
+        title={`Staff: ${hotel.name}`}
         subtitle="Manage staff members assigned to this hotel"
         actions={
           <>

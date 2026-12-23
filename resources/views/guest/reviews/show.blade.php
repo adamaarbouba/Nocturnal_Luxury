@@ -26,7 +26,7 @@
                         </div>
                         <div class="flex justify-between items-center">
                             <span class="text-[10px] uppercase tracking-widest text-[#CFCBCA]">Stay Period</span>
-                            <span class="text-xs font-medium text-[#EAD3CD]">{{ $review->booking->check_in_date->format('M d') }} — {{ $review->booking->check_out_date->format('d, Y') }}</span>
+                            <span class="text-xs font-medium text-[#EAD3CD]">{{ $review->booking->check_in_date->format('M d') }} to {{ $review->booking->check_out_date->format('d, Y') }}</span>
                         </div>
                         <div class="flex justify-between items-center">
                             <span class="text-[10px] uppercase tracking-widest text-[#CFCBCA]">Status</span>

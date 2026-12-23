@@ -69,7 +69,7 @@ export default function PaymentsForm() {
         { label: 'Settle Account', url: '#' },
       ]} />
 
-      <PageHeader eyebrow={<>Folio #{pad5(booking.id)} &mdash; {hotel.name}</>} title="Settle Account">
+      <PageHeader eyebrow={<>Folio #{pad5(booking.id)}, {hotel.name}</>} title="Settle Account">
         <BackLink to={`/receptionist/bookings/${booking.id}`}>Return to Folio</BackLink>
       </PageHeader>
 

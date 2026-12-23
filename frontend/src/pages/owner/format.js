@@ -7,10 +7,10 @@ export const fmtDate = (d, withTime = false) =>
         year: 'numeric',
         ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
       })
-    : '—'
+    : '-'
 
 export const timeAgo = (d) => {
-  if (!d) return '—'
+  if (!d) return '-'
   const s = Math.floor((Date.now() - new Date(d).getTime()) / 1000)
   if (s < 60) return 'just now'
   const units = [

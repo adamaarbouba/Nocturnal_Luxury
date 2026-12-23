@@ -84,7 +84,7 @@ export default function CleanerDashboard() {
                     </div>
                     <div className="col-span-2">
                       <dt className="text-[10px] font-bold uppercase text-[#CFCBCA]/55" style={{ letterSpacing: '0.2em' }}>Last Guest</dt>
-                      <dd className="text-sm text-[#EAD3CD] mt-1">{lastGuest || '—'}</dd>
+                      <dd className="text-sm text-[#EAD3CD] mt-1">{lastGuest || '-'}</dd>
                     </div>
                   </dl>
 

@@ -464,7 +464,7 @@
                         Tactile Sensation
                     </h3>
                     <p class="text-sm leading-relaxed" style="color: rgba(207, 203, 202, 0.7);">
-                        We prioritize materials that beg to be touched — Egyptian cotton, brushed brass, and cold Italian
+                        We prioritize materials that beg to be touched: Egyptian cotton, brushed brass, and cold Italian
                         marble beneath bare feet.
                     </p>
                 </div>
@@ -475,7 +475,7 @@
                     </h3>
                     <p class="text-sm leading-relaxed" style="color: rgba(207, 203, 202, 0.7);">
                         Every NIVADA property is acoustically engineered to ensure absolute silence, protecting your most
-                        precious commodity — rest.
+                        precious commodity: rest.
                     </p>
                 </div>
             </div>

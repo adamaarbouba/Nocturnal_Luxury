@@ -38,7 +38,7 @@
 
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-semibold uppercase tracking-widest" style="color: rgba(207, 203, 202, 0.5);">Timestamp</p>
-                    <p class="text-sm italic" style="color: rgba(207, 203, 202, 0.6);">{{ $payment->payment_date->format('F d, Y — h:i A') }}</p>
+                    <p class="text-sm italic" style="color: rgba(207, 203, 202, 0.6);">{{ $payment->payment_date->format('F d, Y, h:i A') }}</p>
                 </div>
             </div>
 

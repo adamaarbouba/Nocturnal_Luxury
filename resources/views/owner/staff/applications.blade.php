@@ -123,10 +123,10 @@
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 text-sm text-[#CFCBCA]">
-                                    {{ $app->hourly_rate ? '$' . number_format($app->hourly_rate, 2) : '—' }}
+                                    {{ $app->hourly_rate ? '$' . number_format($app->hourly_rate, 2) : '-' }}
                                 </td>
                                 <td class="px-6 py-4 text-sm text-[#4E3B46]">
-                                    {{ $app->reviewed_at?->diffForHumans() ?? '—' }}
+                                    {{ $app->reviewed_at?->diffForHumans() ?? '-' }}
                                 </td>
                             </tr>
                         @endforeach

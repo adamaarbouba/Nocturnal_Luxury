@@ -18,7 +18,7 @@
         <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
                 <p class="text-xs font-medium uppercase mb-2" style="color: #A0717F; letter-spacing: 0.4em;">
-                    Folio #{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }} &mdash; {{ $hotel->name }}
+                    Folio #{{ str_pad($booking->id, 5, '0', STR_PAD_LEFT) }}, {{ $hotel->name }}
                 </p>
                 <h1 class="text-3xl lg:text-5xl font-bold" style="color: #EAD3CD; font-family: 'Georgia', serif;">
                     Settle Account

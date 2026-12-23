@@ -56,7 +56,7 @@
                                         @if ($room->bookingItems->last()?->booking?->user?->name)
                                             {{ $room->bookingItems->last()->booking->user->name }}
                                         @else
-                                            —
+                                            -
                                         @endif
                                     </td>
                                     <td class="px-6 py-4">

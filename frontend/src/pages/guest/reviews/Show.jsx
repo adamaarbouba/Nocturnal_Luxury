@@ -49,7 +49,7 @@ export default function GuestReviewsShow() {
                   </div>
                   <div className="flex justify-between items-center gap-3">
                     <span className={k}>Stay Period</span>
-                    <span className="text-sm font-medium text-[#EAD3CD] text-right">{fmtDate(booking?.check_in_date, { month: 'short', day: '2-digit' })} — {fmtDate(booking?.check_out_date, { day: '2-digit', year: 'numeric' })}</span>
+                    <span className="text-sm font-medium text-[#EAD3CD] text-right">{fmtDate(booking?.check_in_date, { month: 'short', day: '2-digit' })} to {fmtDate(booking?.check_out_date, { day: '2-digit', year: 'numeric' })}</span>
                   </div>
                   <div className="flex justify-between items-center gap-3">
                     <span className={k}>Status</span>

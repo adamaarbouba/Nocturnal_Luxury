@@ -10,7 +10,7 @@ const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep
 const monthLong = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 function formatDate(dateString, months) {
-  if (!dateString) return '—'
+  if (!dateString) return '-'
   const d = new Date(dateString)
   return `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')}, ${d.getFullYear()}`
 }
@@ -73,7 +73,7 @@ export default function ProfileShow() {
   const info = [
     ['Full Name', user.name, 'user'],
     ['Email Address', user.email, 'mail'],
-    ['Phone Number', user.phone ?? '—', 'phone'],
+    ['Phone Number', user.phone ?? '-', 'phone'],
     ['Member Since', formatDate(user.created_at, monthLong), 'calendar'],
   ]
   const actions = [
