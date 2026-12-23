@@ -4,9 +4,9 @@ import Layout from '../../../components/Layout'
 import Breadcrumbs from '../../../components/Breadcrumbs'
 import api from '../../../lib/api'
 import { money, timeAgo, ucfirst } from '../format'
+import { PageHeader, PageSkeleton, Panel, Pill, btnGhost, td, th } from '../ui'
 
-const roleCls = (role) =>
-  role === 'cleaner' ? 'text-blue-400 border-blue-500' : role === 'inspector' ? 'text-purple-400 border-purple-500' : 'text-green-400 border-green-500'
+const roleTone = (role) => (role === 'cleaner' ? 'blue' : role === 'inspector' ? 'violet' : 'green')
 
 // Ports resources/views/owner/staff/applications.blade.php
 export default function StaffApplications() {
@@ -33,7 +33,7 @@ export default function StaffApplications() {
     load()
   }
 
-  if (!data) return <Layout><p className="text-[#CFCBCA]">Loading…</p></Layout>
+  if (!data) return <Layout><PageSkeleton rows={2} /></Layout>
 
   const { pendingApplications, reviewedApplications } = data
 
@@ -41,59 +41,55 @@ export default function StaffApplications() {
     <Layout>
       <Breadcrumbs links={[{ label: 'Owner Dashboard', url: '/owner/dashboard' }, { label: 'Staff Applications', url: '#' }]} />
 
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
-        <div>
-          <h2 className="text-3xl font-bold text-[#EAD3CD]">Staff Applications</h2>
-          <p className="text-[#CFCBCA] mt-1">Review and manage staff applications for your hotels</p>
-        </div>
-        <Link to="/owner/dashboard" className="border border-[#4E3B46] hover:bg-[#2A2729] text-[#CFCBCA] font-semibold px-5 py-2 rounded transition text-sm">
-          ← Back to Dashboard
-        </Link>
-      </div>
+      <PageHeader
+        eyebrow="Recruitment"
+        title="Staff Applications"
+        subtitle="Review and manage staff applications for your hotels"
+        actions={<Link to="/owner/dashboard" className={btnGhost}>← Back to Dashboard</Link>}
+      />
 
       {/* Pending Applications */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg overflow-hidden mb-8">
-        <div className="px-6 py-4 border-b border-[#4E3B46] bg-[#2A2729]">
-          <h3 className="text-lg font-semibold text-[#EAD3CD]">
+      <Panel
+        eyebrow="Awaiting Decision" className="mb-8" flush i={1}
+        title={
+          <span className="inline-flex items-center gap-3">
             Pending Applications
             {pendingApplications.length > 0 && (
-              <span className="inline-flex items-center justify-center w-6 h-6 ml-2 text-xs font-bold text-white rounded-full bg-[#A0717F]">
+              <span className="btn-rose inline-flex h-8 min-w-8 items-center justify-center rounded-full px-2 font-sans text-sm font-bold text-white">
                 {pendingApplications.length}
               </span>
             )}
-          </h3>
-        </div>
-
+          </span>
+        }
+      >
         {pendingApplications.length > 0 ? (
-          <div className="divide-y divide-[#4E3B46]">
+          <div className="stagger divide-y divide-[#EAD3CD]/10 border-t border-[#EAD3CD]/10">
             {pendingApplications.map((application) => (
-              <div key={application.id} className="px-6 py-5 hover:bg-[#2A2729]/50 transition border-t border-[#4E3B46]">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h4 className="text-lg font-semibold text-[#EAD3CD]">{application.user.name}</h4>
-                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold border bg-[#2A2729] ${roleCls(application.role)}`}>
-                        {ucfirst(application.role)}
-                      </span>
+              <div key={application.id} className="px-5 sm:px-8 py-6 transition hover:bg-[#A0717F]/8">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-3 mb-3">
+                      <h4 className="font-serif text-2xl font-semibold text-[#EAD3CD]">{application.user.name}</h4>
+                      <Pill tone={roleTone(application.role)}>{ucfirst(application.role)}</Pill>
                     </div>
-                    <p className="text-sm text-[#CFCBCA] mb-1"><strong className="text-[#EAD3CD]">Hotel:</strong> {application.hotel.name}</p>
-                    <p className="text-sm text-[#CFCBCA] mb-1"><strong className="text-[#EAD3CD]">Email:</strong> {application.user.email}</p>
-                    {application.message && <p className="text-sm text-[#CFCBCA] mt-2 italic">"{application.message}"</p>}
-                    <p className="text-xs text-[#4E3B46] mt-2">Applied {timeAgo(application.created_at)}</p>
+                    <p className="mb-1 text-sm text-[#CFCBCA]"><strong className="text-[#EAD3CD]">Hotel:</strong> {application.hotel.name}</p>
+                    <p className="mb-1 text-sm text-[#CFCBCA] break-words"><strong className="text-[#EAD3CD]">Email:</strong> {application.user.email}</p>
+                    {application.message && <p className="mt-3 border-l-2 border-[#b58290]/50 pl-4 text-sm italic text-[#CFCBCA]">"{application.message}"</p>}
+                    <p className="mt-3 text-xs text-[#CFCBCA]/60">Applied {timeAgo(application.created_at)}</p>
                   </div>
 
-                  <div className="flex flex-col gap-2 min-w-[200px]">
+                  <div className="flex flex-col gap-3 md:min-w-[14rem] rounded-2xl border border-[#EAD3CD]/10 bg-[#1A1515]/35 p-4">
                     <form onSubmit={(e) => approve(e, application)} className="flex flex-col gap-2">
-                      <label className="text-xs text-[#CFCBCA] font-semibold">Hourly Rate ($)</label>
+                      <label className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#CFCBCA]/80">Hourly Rate ($)</label>
                       <input type="number" step="0.01" min="0.01"
                         defaultValue={application.hotel.default_hourly_wage ?? '15.00'}
                         onChange={(e) => setRates({ ...rates, [application.id]: e.target.value })}
-                        className="px-3 py-2 border border-[#4E3B46] bg-[#2A2729] text-[#EAD3CD] rounded text-sm focus:outline-none focus:ring-1 focus:ring-[#A0717F]" />
-                      <button type="submit" className="text-white font-semibold px-4 py-2 rounded transition text-sm bg-[#A0717F] hover:bg-[#8F6470]">
+                        className="field !py-2 !text-sm" />
+                      <button type="submit" className="btn-rose btn-shine press rounded-xl px-4 py-2.5 text-sm font-semibold">
                         Approve
                       </button>
                     </form>
-                    <button onClick={() => reject(application)} className="w-full text-white font-semibold px-4 py-2 rounded transition text-sm bg-[#4E3B46] hover:bg-red-700">
+                    <button onClick={() => reject(application)} className="press w-full rounded-xl border border-rose-300/30 bg-rose-500/10 px-4 py-2.5 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/25">
                       Reject
                     </button>
                   </div>
@@ -102,55 +98,44 @@ export default function StaffApplications() {
             ))}
           </div>
         ) : (
-          <div className="px-6 py-12 text-center">
+          <div className="px-6 pb-12 pt-4 text-center">
             <p className="text-[#CFCBCA]">No pending applications at this time.</p>
           </div>
         )}
-      </div>
+      </Panel>
 
       {/* Recently Reviewed Applications */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#4E3B46] bg-[#2A2729]">
-          <h3 className="text-lg font-semibold text-[#EAD3CD]">Recently Reviewed</h3>
-        </div>
-
+      <Panel eyebrow="History" title="Recently Reviewed" flush i={2}>
         {reviewedApplications.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-[#2A2729] border-b border-[#4E3B46]">
+          <div className="scroll-x">
+            <table className="w-full min-w-[40rem] text-left">
+              <thead className="border-y border-[#EAD3CD]/10 bg-[#1A1515]/40">
                 <tr>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Applicant</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Hotel</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Role</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Status</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Rate</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Reviewed</th>
+                  {['Applicant', 'Hotel', 'Role', 'Status', 'Rate', 'Reviewed'].map((h) => <th key={h} className={th}>{h}</th>)}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#EAD3CD]/10">
                 {reviewedApplications.map((app) => (
-                  <tr key={app.id} className="border-b border-[#4E3B46] hover:bg-[#2A2729]/50">
-                    <td className="px-6 py-4 text-sm text-[#EAD3CD] font-semibold">{app.user.name}</td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{app.hotel.name}</td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{ucfirst(app.role)}</td>
-                    <td className="px-6 py-4 text-sm">
-                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold border bg-[#2A2729] ${app.status === 'approved' ? 'text-green-400 border-green-500' : 'text-red-400 border-red-500'}`}>
-                        {ucfirst(app.status)}
-                      </span>
+                  <tr key={app.id} className="transition-colors hover:bg-[#A0717F]/10">
+                    <td className={`${td} font-semibold text-[#EAD3CD]`}>{app.user.name}</td>
+                    <td className={td}>{app.hotel.name}</td>
+                    <td className={td}>{ucfirst(app.role)}</td>
+                    <td className={td}>
+                      <Pill tone={app.status === 'approved' ? 'green' : 'red'}>{ucfirst(app.status)}</Pill>
                     </td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{app.hourly_rate ? `$${money(app.hourly_rate)}` : '—'}</td>
-                    <td className="px-6 py-4 text-sm text-[#4E3B46]">{app.reviewed_at ? timeAgo(app.reviewed_at) : '—'}</td>
+                    <td className={td}>{app.hourly_rate ? `$${money(app.hourly_rate)}` : '—'}</td>
+                    <td className={`${td} text-[#CFCBCA]/60`}>{app.reviewed_at ? timeAgo(app.reviewed_at) : '—'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <div className="px-6 py-12 text-center">
+          <div className="px-6 pb-12 pt-4 text-center">
             <p className="text-[#CFCBCA]">No reviewed applications yet.</p>
           </div>
         )}
-      </div>
+      </Panel>
     </Layout>
   )
 }
