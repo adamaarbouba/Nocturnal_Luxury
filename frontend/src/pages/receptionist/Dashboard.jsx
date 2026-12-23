@@ -4,6 +4,8 @@ import Layout from '../../components/Layout'
 import Alert from '../../components/Alert'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import Icon from '../../components/Icon'
+import ErrorState from '../../components/ErrorState'
+import { loadErrorMessage } from '../../lib/errors'
 import api from '../../lib/api'
 import { money, CountUp, PageHeader, PageSkeleton } from './util'
 
@@ -49,17 +51,22 @@ function ActionTile({ to, icon, title, text, badge, i }) {
 export default function Dashboard() {
   const [data, setData] = useState(null)
   const [flash, setFlash] = useState(null)
+  const [error, setError] = useState(null)
   const navigate = useNavigate()
 
-  const load = () =>
-    api.get('/receptionist/dashboard')
+  const load = () => {
+    setError(null)
+    return api.get('/receptionist/dashboard')
       .then((res) => setData(res.data))
       .catch((err) => {
         if (err.response?.status === 403) navigate('/staff/hotels')
+        else setError(loadErrorMessage(err))
       })
+  }
 
   useEffect(() => { load() }, [])
 
+  if (error) return <Layout><ErrorState message={error} onRetry={load} /></Layout>
   if (!data) return <Layout><PageSkeleton stats={3} rows={2} /></Layout>
 
   const { hotel, todayCheckIns, todayCheckOuts, occupiedRooms, pendingRefundRequests } = data

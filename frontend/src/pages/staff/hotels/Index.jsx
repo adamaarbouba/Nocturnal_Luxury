@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Layout from '../../../components/Layout'
 import Breadcrumbs from '../../../components/Breadcrumbs'
 import Icon from '../../../components/Icon'
 import api from '../../../lib/api'
+import ErrorState from '../../../components/ErrorState'
+import { loadErrorMessage } from '../../../lib/errors'
 import { useAuth, dashboardPathFor } from '../../../context/AuthContext'
 import { Aurora, EmptyState, Label, PageHeader, PageSkeleton, Pill } from '../../admin/ui'
 
@@ -12,11 +14,17 @@ export default function StaffHotelsIndex() {
   const { user } = useAuth()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  useEffect(() => {
-    api.get('/staff/hotels').then(res => setData(res.data)).finally(() => setLoading(false))
+  const load = useCallback(() => {
+    setLoading(true)
+    setError(null)
+    api.get('/staff/hotels').then(res => setData(res.data)).catch(err => setError(loadErrorMessage(err))).finally(() => setLoading(false))
   }, [])
 
+  useEffect(() => { load() }, [load])
+
+  if (error) return <Layout><Aurora /><ErrorState message={error} onRetry={load} /></Layout>
   if (loading || !data) return <Layout><Aurora /><PageSkeleton rows={3} cards={3} label="Loading hotels" /></Layout>
 
   const { hotels, myApplications, workingAtHotels, role, isReceptionistBlocked } = data

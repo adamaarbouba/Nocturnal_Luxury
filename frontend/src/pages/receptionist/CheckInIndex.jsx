@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Layout from '../../components/Layout'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import api from '../../lib/api'
+import ErrorState from '../../components/ErrorState'
+import { loadErrorMessage } from '../../lib/errors'
 import { Pagination, PageHeader, PageSkeleton, EmptyState, BackLink, MovementList } from './util'
 
 const cfg = {
@@ -20,8 +22,16 @@ export default function CheckInIndex() {
   const [data, setData] = useState(null)
   const [page, setPage] = useState(1)
 
-  useEffect(() => { api.get(`/receptionist/check-in?page=${page}`).then((res) => setData(res.data)) }, [page])
+  const [error, setError] = useState(null)
 
+  const load = useCallback(() => {
+    setError(null)
+    api.get(`/receptionist/check-in?page=${page}`).then((res) => setData(res.data)).catch((err) => setError(loadErrorMessage(err)))
+  }, [page])
+
+  useEffect(() => { load() }, [load])
+
+  if (error) return <Layout><ErrorState message={error} onRetry={load} /></Layout>
   if (!data) return <Layout><PageSkeleton rows={4} /></Layout>
   const { pendingCheckIns, hotel } = data
   const list = pendingCheckIns.data ?? []

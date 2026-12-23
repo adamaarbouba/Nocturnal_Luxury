@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import Icon from '../../components/Icon'
 import api from '../../lib/api'
+import ErrorState from '../../components/ErrorState'
+import { loadErrorMessage } from '../../lib/errors'
 import { money, fmtDate, StatusBadge, PayBadge, Pagination, CountUp, PageHeader, PageSkeleton, EmptyState, BackLink, GuestCell, Label } from './util'
 
 const filters = { pending: 'Pending', checked_in: 'Checked In', checked_out: 'Checked Out', cancelled: 'Cancelled' }
@@ -36,13 +38,19 @@ export default function BookingsIndex() {
   const [data, setData] = useState(null)
   const [page, setPage] = useState(1)
 
-  useEffect(() => {
+  const [error, setError] = useState(null)
+
+  const load = useCallback(() => {
     const url = status ? `/receptionist/bookings/status/${status}` : '/receptionist/bookings'
-    api.get(`${url}?page=${page}`).then((res) => setData(res.data))
+    setError(null)
+    api.get(`${url}?page=${page}`).then((res) => setData(res.data)).catch((err) => setError(loadErrorMessage(err)))
   }, [status, page])
+
+  useEffect(() => { load() }, [load])
 
   useEffect(() => { setPage(1) }, [status])
 
+  if (error) return <Layout><ErrorState message={error} onRetry={load} /></Layout>
   if (!data) return <Layout><PageSkeleton stats={3} rows={4} /></Layout>
 
   const { bookings, hotel, pendingBookings, checkedInBookings, checkedOutBookings } = data

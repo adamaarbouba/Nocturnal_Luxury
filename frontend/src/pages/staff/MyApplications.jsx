@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import Icon from '../../components/Icon'
 import api from '../../lib/api'
+import ErrorState from '../../components/ErrorState'
+import { loadErrorMessage } from '../../lib/errors'
 import { useAuth, dashboardPathFor } from '../../context/AuthContext'
 import { Aurora, EmptyState, Label, PageHeader, PageSkeleton, Pill } from '../admin/ui'
 
@@ -27,13 +29,20 @@ export default function MyApplications() {
   const { user } = useAuth()
   const [applications, setApplications] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoading(true)
+    setError(null)
     api.get('/staff/my-applications')
       .then(res => setApplications(res.data.applications))
+      .catch(err => setError(loadErrorMessage(err)))
       .finally(() => setLoading(false))
   }, [])
 
+  useEffect(() => { load() }, [load])
+
+  if (error) return <Layout><Aurora /><ErrorState message={error} onRetry={load} /></Layout>
   if (loading) return <Layout><Aurora /><PageSkeleton rows={3} label="Loading applications" /></Layout>
 
   const tone = s => (s === 'pending' ? 'pending' : s === 'approved' ? 'approved' : 'rejected')

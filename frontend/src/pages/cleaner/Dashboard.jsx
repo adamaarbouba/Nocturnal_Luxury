@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import Icon from '../../components/Icon'
 import api from '../../lib/api'
+import ErrorState from '../../components/ErrorState'
+import { loadErrorMessage } from '../../lib/errors'
 import { Aurora, CountUp, EmptyState, Label, PageHeader, PageSkeleton, Pill } from '../admin/ui'
 
 // Ports resources/views/cleaner/dashboard.blade.php
@@ -12,16 +14,22 @@ export default function CleanerDashboard() {
   const [staffRoles, setStaffRoles] = useState([])
   const [rooms, setRooms] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoading(true)
+    setError(null)
     api.get('/cleaner/dashboard').then(res => {
       const { staffRoles, roomsNeedsCleaning } = res.data
       if (!staffRoles.length) { navigate('/staff/hotels'); return }
       setStaffRoles(staffRoles)
       setRooms(roomsNeedsCleaning)
-    }).finally(() => setLoading(false))
+    }).catch(err => setError(loadErrorMessage(err))).finally(() => setLoading(false))
   }, [navigate])
 
+  useEffect(() => { load() }, [load])
+
+  if (error) return <Layout><Aurora /><ErrorState message={error} onRetry={load} /></Layout>
   if (loading) return <Layout><Aurora /><PageSkeleton cards={0} rows={3} label="Loading tasks" /></Layout>
   if (!staffRoles.length) {
     return (
