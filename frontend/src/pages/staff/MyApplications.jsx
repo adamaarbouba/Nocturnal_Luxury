@@ -4,6 +4,7 @@ import Layout from '../../components/Layout'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import Icon from '../../components/Icon'
 import api from '../../lib/api'
+import { useAuth, dashboardPathFor } from '../../context/AuthContext'
 import { Aurora, EmptyState, Label, PageHeader, PageSkeleton, Pill } from '../admin/ui'
 
 const fmtDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
@@ -23,6 +24,7 @@ export function diffForHumans(d) {
 
 // Ports resources/views/staff/my-applications.blade.php
 export default function MyApplications() {
+  const { user } = useAuth()
   const [applications, setApplications] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -42,7 +44,7 @@ export default function MyApplications() {
       <Aurora />
       <div className="relative z-10">
         <Breadcrumbs links={[
-          { label: 'Staff Dashboard', url: '/staff/dashboard' },
+          { label: 'Dashboard', url: dashboardPathFor(user) },
           { label: 'My Applications', url: '#' },
         ]} />
 

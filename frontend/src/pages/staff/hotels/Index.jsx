@@ -4,10 +4,12 @@ import Layout from '../../../components/Layout'
 import Breadcrumbs from '../../../components/Breadcrumbs'
 import Icon from '../../../components/Icon'
 import api from '../../../lib/api'
+import { useAuth, dashboardPathFor } from '../../../context/AuthContext'
 import { Aurora, EmptyState, Label, PageHeader, PageSkeleton, Pill } from '../../admin/ui'
 
 // Ports resources/views/staff/hotels/index.blade.php
 export default function StaffHotelsIndex() {
+  const { user } = useAuth()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -24,7 +26,7 @@ export default function StaffHotelsIndex() {
       <Aurora />
       <div className="relative z-10">
         <Breadcrumbs links={[
-          { label: 'Staff Dashboard', url: '/staff/dashboard' },
+          { label: 'Dashboard', url: dashboardPathFor(user) },
           { label: 'Browse Jobs', url: '#' },
         ]} />
 

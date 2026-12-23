@@ -23,7 +23,7 @@ export default function Navbar() {
     navigate('/login')
   }
 
-  const isStaff = ['cleaner', 'inspector', 'receptionist', 'staff'].includes(user?.role?.slug)
+  const isStaff = ['cleaner', 'inspector', 'receptionist'].includes(user?.role?.slug)
   const active = (p) => pathname === p || pathname.startsWith(p + '/')
   const navLink = (p) => `link-underline text-xs font-medium uppercase transition-colors duration-300 hover:text-[#EAD3CD] ${active(p) ? 'is-active text-[#EAD3CD]' : 'text-[#CFCBCA]'}`
 

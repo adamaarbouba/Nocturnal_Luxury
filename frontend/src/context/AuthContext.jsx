@@ -45,11 +45,10 @@ export const dashboardPathFor = (user) => {
   const map = {
     admin: '/admin',
     owner: '/owner',
-    receptionist: '/receptionist',
+    receptionist: '/receptionist/dashboard',
     guest: '/guest',
-    cleaner: '/cleaner',
-    inspector: '/inspector',
-    staff: '/staff',
+    cleaner: '/cleaner/dashboard',
+    inspector: '/inspector/dashboard',
   }
   return map[user?.role?.slug] ?? '/'
 }

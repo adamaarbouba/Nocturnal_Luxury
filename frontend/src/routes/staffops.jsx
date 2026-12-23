@@ -1,5 +1,4 @@
 import ProtectedRoute from '../components/ProtectedRoute'
-import StaffDashboard from '../pages/staff/Dashboard'
 import StaffHotelsIndex from '../pages/staff/hotels/Index'
 import StaffHotelsApply from '../pages/staff/hotels/Apply'
 import MyApplications from '../pages/staff/MyApplications'
@@ -8,11 +7,10 @@ import CleanerCompleteRoom from '../pages/cleaner/CompleteRoom'
 import InspectorDashboard from '../pages/inspector/Dashboard'
 import InspectorInspectRoom from '../pages/inspector/InspectRoom'
 
-// Browse/apply/my-applications routes are open to cleaner, inspector, receptionist, and staff (web.php: role:cleaner,inspector,receptionist group + separately routed for staff via same controller).
-const staffBrowseRoles = ['cleaner', 'inspector', 'receptionist', 'staff']
+// Browse/apply/my-applications routes are open to cleaner, inspector and receptionist (web.php: role:cleaner,inspector,receptionist group).
+const staffBrowseRoles = ['cleaner', 'inspector', 'receptionist']
 
 export default [
-  { path: '/staff/dashboard', element: <ProtectedRoute roles={['staff']}><StaffDashboard /></ProtectedRoute> },
   { path: '/staff/hotels', element: <ProtectedRoute roles={staffBrowseRoles}><StaffHotelsIndex /></ProtectedRoute> },
   { path: '/staff/hotels/:id/apply', element: <ProtectedRoute roles={staffBrowseRoles}><StaffHotelsApply /></ProtectedRoute> },
   { path: '/staff/my-applications', element: <ProtectedRoute roles={staffBrowseRoles}><MyApplications /></ProtectedRoute> },
