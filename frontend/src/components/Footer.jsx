@@ -1,56 +1,77 @@
-const footerLinks = ['Privacy Policy', 'Terms', 'Atelier Journal', 'Contact']
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+
+const columns = [
+  { title: 'Explore', links: [['Suites & Ateliers', '/guest/hotels'], ['Dining', '#'], ['Wellness', '#'], ['Concierge', '#']] },
+  { title: 'Your Stay', links: [['Sign In', '/login'], ['Create Account', '/register'], ['My Bookings', '/guest/bookings'], ['My Reviews', '/guest/reviews']] },
+  { title: 'Atelier', links: [['Atelier Journal', '#'], ['Careers', '/staff/hotels'], ['Privacy Policy', '#'], ['Terms', '#']] },
+]
+
+const linkClass = 'link-underline text-sm text-[#CFCBCA]/60 hover:text-[#EAD3CD] transition-colors duration-300'
+
+const FooterLink = ({ to, children }) =>
+  to.startsWith('/') ? <Link to={to} className={linkClass}>{children}</Link> : <a href={to} className={linkClass}>{children}</a>
 
 export default function Footer() {
+  const [joined, setJoined] = useState(false)
+
   return (
-    <footer className="mt-0" style={{ backgroundColor: '#383537', borderTop: '1px solid rgba(234, 211, 205, 0.1)' }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-16 py-16">
-        {/* Top: Brand + Newsletter */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-12">
-          <div>
-            <h2 style={{ color: '#EAD3CD', fontFamily: "'Georgia', serif", fontSize: '1.5rem', fontWeight: 700, letterSpacing: '0.3em' }}>
+    <footer className="relative overflow-hidden border-t border-[#EAD3CD]/10" style={{ background: 'linear-gradient(180deg, #2f2c2e 0%, #1f1a1c 100%)' }}>
+      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[300px] rounded-full bg-[#A0717F]/15 blur-3xl" />
+      <span className="absolute top-0 left-0 right-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, rgba(217,169,181,0.7), transparent)' }} />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-16 pt-16 pb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-14">
+          {/* Brand + newsletter */}
+          <div className="lg:col-span-5">
+            <h2 className="font-serif text-3xl font-semibold text-gradient-rose" style={{ letterSpacing: '0.22em' }}>
               NOCTURNAL LUXURY
             </h2>
-            <p className="mt-4 text-sm leading-relaxed max-w-md" style={{ color: 'rgba(207, 203, 202, 0.6)' }}>
+            <p className="mt-4 text-sm leading-relaxed max-w-md text-[#CFCBCA]/60">
               A global collection of luxury ateliers dedicated to the art of refined living and the preservation of quiet moments.
             </p>
+
+            <p className="eyebrow mt-8 mb-3">Stay Informed</p>
+            {joined ? (
+              <p className="animate-fade-up text-sm text-[#EAD3CD] max-w-sm">Thank you. You will hear from the atelier soon.</p>
+            ) : (
+              <form className="flex w-full max-w-sm" onSubmit={(e) => { e.preventDefault(); setJoined(true) }}>
+                <input
+                  type="email"
+                  required
+                  aria-label="Email address"
+                  placeholder="EMAIL ADDRESS"
+                  className="field !rounded-r-none !rounded-l-full text-xs tracking-wider uppercase !border-r-0 !px-5 min-w-0"
+                  style={{ letterSpacing: '0.1em' }}
+                />
+                <button type="submit" className="btn-rose btn-shine press text-xs font-semibold tracking-wider uppercase rounded-r-full px-6 py-3 shrink-0">
+                  JOIN
+                </button>
+              </form>
+            )}
           </div>
 
-          <div className="flex flex-col items-start md:items-end">
-            <p className="text-xs font-semibold tracking-widest uppercase mb-4" style={{ color: '#EAD3CD' }}>Stay Informed</p>
-            <div className="flex w-full max-w-sm">
-              <input
-                type="email"
-                placeholder="EMAIL ADDRESS"
-                className="text-xs tracking-wider uppercase rounded-l-lg px-4 py-3 w-full outline-none transition-colors border border-r-0 border-[rgba(160,113,127,0.2)] focus:border-[rgba(160,113,127,0.5)]"
-                style={{ backgroundColor: '#4E3B46', color: '#EAD3CD', letterSpacing: '0.1em' }}
-              />
-              <button
-                className="text-xs font-semibold tracking-wider uppercase rounded-r-lg px-5 py-3 text-white shrink-0 transition-all duration-300 bg-[#A0717F] hover:bg-[#b58290]"
-              >
-                JOIN
-              </button>
-            </div>
+          {/* Link columns */}
+          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+            {columns.map(col => (
+              <div key={col.title}>
+                <p className="eyebrow mb-5">{col.title}</p>
+                <ul className="space-y-3">
+                  {col.links.map(([label, to]) => (
+                    <li key={label}><FooterLink to={to}>{label}</FooterLink></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8" style={{ borderTop: '1px solid rgba(234, 211, 205, 0.08)' }}>
-          <div className="flex flex-wrap items-center gap-6">
-            {footerLinks.map((label) => (
-              <a
-                key={label}
-                href="#"
-                className="text-xs tracking-wider uppercase transition-colors duration-300 text-[rgba(207,203,202,0.5)] hover:text-[#CFCBCA]"
-                style={{ letterSpacing: '0.1em' }}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
-
-          <p className="text-xs" style={{ color: 'rgba(207, 203, 202, 0.35)' }}>
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-[#EAD3CD]/10 text-center md:text-left">
+          <p className="text-xs text-[#CFCBCA]/40">
             &copy; {new Date().getFullYear()} Nocturnal Luxury. An Atelier of Refined Hospitality.
           </p>
+          <p className="font-serif italic text-base text-[#b58290]/80">Where the architecture of silence meets the poetry of comfort.</p>
         </div>
       </div>
     </footer>

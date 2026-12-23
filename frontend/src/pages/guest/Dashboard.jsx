@@ -2,46 +2,54 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../../lib/api'
 import Layout from '../../components/Layout'
+import Icon from '../../components/Icon'
 import { money, fmtDate, ucfirst } from './fmt'
+import { Ambient, PageHeader, Section, EmptyState, CtaLink, PageSkeleton } from './ui'
 
-const currentStatusBg = (status) =>
-  status === 'pending' ? '#A0717F' : status === 'confirmed' || status === 'checked_in' ? '#1A1515' : '#4E3B46'
+const statusTone = (status) =>
+  status === 'pending' ? 'bg-[#A0717F]/20 text-[#e3b9c4] border-[#A0717F]/50'
+    : status === 'confirmed' || status === 'checked_in' ? 'bg-emerald-400/10 text-emerald-300 border-emerald-300/30'
+      : status === 'cancelled' ? 'bg-rose-500/10 text-rose-300 border-rose-300/30'
+        : 'bg-[#EAD3CD]/8 text-[#CFCBCA] border-[#EAD3CD]/20'
 
-const pastStatusBg = (status) => (status === 'cancelled' ? '#4E3B46' : '#1A1515')
-
-function BookingCard({ booking, past }) {
+function BookingCard({ booking, past, i = 0 }) {
   const firstRoom = booking.booking_items?.[0]?.room
   return (
-    <div className="border border-[#4E3B46] bg-[#2A2729] rounded-lg p-4 hover:shadow-md transition">
-      <div className="flex justify-between items-start mb-2">
-        <div>
-          <h4 className="font-semibold text-[#EAD3CD]">{booking.hotel?.name ?? 'Unknown Hotel'}</h4>
-          {firstRoom && <p className="text-sm mt-1 text-[#CFCBCA]">Room {firstRoom.room_number}</p>}
+    <div className="animate-fade-up glass hairline hover-lift card-glow rounded-2xl p-5 sm:p-6" style={{ '--i': i }}>
+      <div className="flex justify-between items-start gap-3 mb-4">
+        <div className="min-w-0">
+          <h4 className="font-serif text-xl sm:text-2xl font-semibold text-[#EAD3CD] leading-tight">{booking.hotel?.name ?? 'Unknown Hotel'}</h4>
+          {firstRoom && <p className="text-xs uppercase tracking-[0.18em] mt-1.5 text-[#CFCBCA]/70">Room {firstRoom.room_number}</p>}
         </div>
-        <span
-          className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-[#EAD3CD]"
-          style={{ backgroundColor: past ? pastStatusBg(booking.status) : currentStatusBg(booking.status) }}
-        >
+        <span className={`shrink-0 inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border ${statusTone(booking.status)}`}>
           {ucfirst(booking.status)}
         </span>
       </div>
-      <div className="text-sm mb-2 text-[#CFCBCA]">
-        <p>Check-in: <strong className="text-[#EAD3CD]">{fmtDate(booking.check_in_date)}</strong></p>
-        <p>Check-out: <strong className="text-[#EAD3CD]">{fmtDate(booking.check_out_date)}</strong></p>
+      <div className="grid grid-cols-2 gap-3 text-sm mb-4 text-[#CFCBCA] rounded-xl bg-[#1A1515]/30 border border-[#EAD3CD]/8 p-3">
+        <p><span className="block text-[10px] uppercase tracking-[0.18em] text-[#CFCBCA]/55 mb-0.5">Check-in</span><strong className="text-[#EAD3CD] font-semibold">{fmtDate(booking.check_in_date)}</strong></p>
+        <p><span className="block text-[10px] uppercase tracking-[0.18em] text-[#CFCBCA]/55 mb-0.5">Check-out</span><strong className="text-[#EAD3CD] font-semibold">{fmtDate(booking.check_out_date)}</strong></p>
       </div>
-      {past ? (
-        <div className="flex justify-between items-center">
-          <p className="text-sm font-semibold text-[#A0717F]">${money(booking.total_amount)}</p>
-          {(booking.status === 'completed' || booking.status === 'checked_out') && (
-            <Link to={`/guest/bookings/${booking.id}/review`} className="text-sm text-[#A0717F] hover:underline">Leave Review →</Link>
-          )}
-        </div>
-      ) : (
-        <p className="text-sm font-semibold text-[#A0717F]">${money(booking.total_amount)}</p>
-      )}
+      <div className="flex justify-between items-center">
+        <p className="font-serif text-2xl font-semibold text-gradient-rose">${money(booking.total_amount)}</p>
+        {past && (booking.status === 'completed' || booking.status === 'checked_out') && (
+          <Link to={`/guest/bookings/${booking.id}/review`} className="link-underline text-sm text-[#d9b0bb] hover:text-[#EAD3CD] transition-colors">Leave Review →</Link>
+        )}
+      </div>
     </div>
   )
 }
+
+const stats = [
+  ['Current Bookings', 'currentBookingsCount', 'calendar'],
+  ['Past Stays', 'pastBookingsCount', 'building'],
+  ['Reviews', 'reviewsCount', 'star'],
+]
+
+const actions = [
+  ['/guest/hotels', 'Search Hotels', 'Browse and book hotels', 'search'],
+  ['/guest/bookings', 'My Bookings', 'View current and past bookings', 'clipboard-check'],
+  ['/guest/reviews', 'My Reviews', 'Leave and view your reviews', 'sparkles'],
+]
 
 export default function GuestDashboard() {
   const [data, setData] = useState(null)
@@ -50,80 +58,73 @@ export default function GuestDashboard() {
     api.get('/guest/dashboard').then(res => setData(res.data)).catch(() => setData({ error: true }))
   }, [])
 
-  if (!data) return <Layout><p className="text-[#CFCBCA]">Loading…</p></Layout>
+  if (!data) return <Layout><PageSkeleton variant="grid" /></Layout>
 
   const { currentBookingsCount = 0, pastBookingsCount = 0, reviewsCount = 0, currentBookings = [], pastBookings = [] } = data
+  const values = { currentBookingsCount, pastBookingsCount, reviewsCount }
 
   return (
     <Layout>
-      <div className="mb-12">
-        <p className="text-xs font-medium uppercase mb-2" style={{ color: '#A0717F', letterSpacing: '0.4em' }}>
-          Experience
-        </p>
-        <h1 className="text-3xl lg:text-5xl font-bold" style={{ color: '#EAD3CD', fontFamily: "'Georgia', serif" }}>
-          Guest Atelier
-        </h1>
-      </div>
+      <div className="relative">
+        <Ambient />
+        <div className="relative">
+          <PageHeader eyebrow="Experience" title={<>Guest <span className="text-gradient-rose">Atelier</span></>} size="xl" />
 
-      {/* Guest Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-[#383537] rounded-lg shadow p-6 border border-[#4E3B46] border-t-4 border-t-[#A0717F]">
-          <h3 className="text-sm font-semibold text-[#EAD3CD]">Current Bookings</h3>
-          <p className="text-3xl font-bold mt-2 text-[#EAD3CD]">{currentBookingsCount}</p>
-        </div>
-        <div className="bg-[#383537] rounded-lg shadow p-6 border border-[#4E3B46] border-t-4 border-t-[#4E3B46]">
-          <h3 className="text-sm font-semibold text-[#EAD3CD]">Past Stays</h3>
-          <p className="text-3xl font-bold mt-2 text-[#EAD3CD]">{pastBookingsCount}</p>
-        </div>
-        <div className="bg-[#383537] rounded-lg shadow p-6 border border-[#4E3B46] border-t-4 border-t-[#4E3B46]">
-          <h3 className="text-sm font-semibold text-[#EAD3CD]">Reviews</h3>
-          <p className="text-3xl font-bold mt-2 text-[#EAD3CD]">{reviewsCount}</p>
-        </div>
-      </div>
-
-      {/* Guest Functions */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg p-8 mb-8">
-        <h3 className="text-xl font-semibold mb-6 text-[#EAD3CD]">Quick Actions</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link to="/guest/hotels" className="p-4 border border-[#4E3B46] bg-[#383537] hover:bg-[#2A2729] rounded-lg transition hover:shadow-md">
-            <h4 className="font-semibold text-[#A0717F]">Search Hotels</h4>
-            <p className="text-sm mt-1 text-[#CFCBCA]">Browse and book hotels</p>
-          </Link>
-          <Link to="/guest/bookings" className="p-4 border border-[#4E3B46] bg-[#383537] hover:bg-[#2A2729] rounded-lg transition hover:shadow-md">
-            <h4 className="font-semibold text-[#EAD3CD]">My Bookings</h4>
-            <p className="text-sm mt-1 text-[#CFCBCA]">View current and past bookings</p>
-          </Link>
-          <Link to="/guest/reviews" className="p-4 border border-[#4E3B46] bg-[#383537] hover:bg-[#2A2729] rounded-lg transition hover:shadow-md">
-            <h4 className="font-semibold text-[#A0717F]">My Reviews</h4>
-            <p className="text-sm mt-1 text-[#CFCBCA]">Leave and view your reviews</p>
-          </Link>
-        </div>
-      </div>
-
-      {/* Current Bookings */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg p-8 mb-8">
-        <h3 className="text-xl font-semibold mb-6 text-[#EAD3CD]">Current Bookings</h3>
-        {currentBookings.length > 0 ? (
-          <div className="space-y-4">
-            {currentBookings.map(b => <BookingCard key={b.id} booking={b} />)}
+          {/* Guest Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 mb-14">
+            {stats.map(([label, key, icon], i) => (
+              <div key={key} className="animate-fade-up glass hairline hover-lift card-glow relative overflow-hidden rounded-[1.5rem] p-6 sm:p-7" style={{ '--i': i + 2 }}>
+                <div aria-hidden="true" className="absolute -right-8 -top-8 w-32 h-32 rounded-full opacity-60" style={{ background: 'radial-gradient(circle, rgba(160,113,127,0.3), transparent 70%)' }} />
+                <div className="relative flex items-start justify-between">
+                  <div>
+                    <h3 className="eyebrow !tracking-[0.25em]">{label}</h3>
+                    <p className="font-serif text-6xl sm:text-7xl font-medium mt-3 leading-none text-[#EAD3CD]">{values[key]}</p>
+                  </div>
+                  <span className="w-11 h-11 rounded-full flex items-center justify-center border border-[#b58290]/35 bg-[#A0717F]/15 text-[#d9b0bb]"><Icon name={icon} size="sm" /></span>
+                </div>
+              </div>
+            ))}
           </div>
-        ) : (
-          <p className="text-[#CFCBCA]">
-            You have no current bookings. <Link to="/guest/hotels" className="text-[#A0717F] hover:underline">Search hotels</Link> to make a booking.
-          </p>
-        )}
-      </div>
 
-      {/* Past Stays */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg p-8">
-        <h3 className="text-xl font-semibold mb-6 text-[#EAD3CD]">Past Stays</h3>
-        {pastBookings.length > 0 ? (
-          <div className="space-y-4">
-            {pastBookings.map(b => <BookingCard key={b.id} booking={b} past />)}
-          </div>
-        ) : (
-          <p className="text-[#CFCBCA]">No past stays yet. Your booking history will appear here.</p>
-        )}
+          {/* Guest Functions */}
+          <Section title="Quick Actions">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {actions.map(([to, title, text, icon], i) => (
+                <Link key={to} to={to} className="animate-fade-up group glass hairline hover-lift card-glow rounded-2xl p-6 flex items-center gap-4" style={{ '--i': i + 4 }}>
+                  <span className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-white btn-rose"><Icon name={icon} size="sm" /></span>
+                  <span className="min-w-0 flex-1">
+                    <h4 className="font-serif text-xl font-semibold text-[#EAD3CD]">{title}</h4>
+                    <p className="text-sm mt-0.5 text-[#CFCBCA]/75">{text}</p>
+                  </span>
+                  <Icon name="arrow-right" size="sm" className="text-[#b58290] transition-transform duration-500 group-hover:translate-x-1.5" />
+                </Link>
+              ))}
+            </div>
+          </Section>
+
+          {/* Current Bookings */}
+          <Section title="Current Bookings">
+            {currentBookings.length > 0 ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                {currentBookings.map((b, i) => <BookingCard key={b.id} booking={b} i={i} />)}
+              </div>
+            ) : (
+              <EmptyState icon="calendar" title="No current bookings"
+                text={<>You have no current bookings. <Link to="/guest/hotels" className="link-underline text-[#d9b0bb]">Search hotels</Link> to make a booking.</>} />
+            )}
+          </Section>
+
+          {/* Past Stays */}
+          <Section title="Past Stays">
+            {pastBookings.length > 0 ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                {pastBookings.map((b, i) => <BookingCard key={b.id} booking={b} past i={i} />)}
+              </div>
+            ) : (
+              <EmptyState icon="building" title="No past stays yet" text="No past stays yet. Your booking history will appear here." />
+            )}
+          </Section>
+        </div>
       </div>
     </Layout>
   )

@@ -6,7 +6,7 @@ import Breadcrumbs from '../../components/Breadcrumbs'
 import Icon from '../../components/Icon'
 import api from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
-import { money, pad5 } from './util'
+import { money, fmtDate, pad5, PageHeader, PageSkeleton, Section, Label, FieldLabel, FieldError, BackLink, CountUp } from './util'
 
 export default function PaymentsForm() {
   const { id } = useParams()
@@ -28,7 +28,7 @@ export default function PaymentsForm() {
 
   useEffect(() => { load() }, [id])
 
-  if (!data) return <Layout><div /></Layout>
+  if (!data) return <Layout><PageSkeleton stats={2} rows={2} /></Layout>
   const { booking, hotel, amountPaid, amountRefunded, amountNetPaid, remainingBalance } = data
 
   const submit = async (e) => {
@@ -57,214 +57,179 @@ export default function PaymentsForm() {
     }
   }
 
+  const pct = booking.total_amount > 0 ? Math.max(0, Math.min(100, (Number(amountNetPaid ?? 0) / Number(booking.total_amount)) * 100)) : 0
+  const log = booking.payments ?? []
+
   return (
     <Layout>
-      <div className="fixed top-0 right-0 w-[600px] h-[600px] rounded-full blur-3xl pointer-events-none"
-        style={{ background: 'rgba(160, 113, 127, 0.05)', zIndex: 0 }}></div>
-      <div className="fixed bottom-0 left-0 w-[400px] h-[400px] rounded-full blur-3xl pointer-events-none"
-        style={{ background: 'rgba(234, 211, 205, 0.03)', zIndex: 0 }}></div>
+      <Breadcrumbs links={[
+        { label: 'Receptionist Dashboard', url: '/receptionist/dashboard' },
+        { label: 'Bookings', url: '/receptionist/bookings' },
+        { label: `Folio #${pad5(booking.id)}`, url: `/receptionist/bookings/${booking.id}` },
+        { label: 'Settle Account', url: '#' },
+      ]} />
 
-      <div className="container mx-auto px-4 py-8 max-w-5xl relative z-10">
-        <Breadcrumbs links={[
-          { label: 'Receptionist Dashboard', url: '/receptionist/dashboard' },
-          { label: 'Bookings', url: '/receptionist/bookings' },
-          { label: `Folio #${pad5(booking.id)}`, url: `/receptionist/bookings/${booking.id}` },
-          { label: 'Settle Account', url: '#' },
-        ]} />
+      <PageHeader eyebrow={<>Folio #{pad5(booking.id)}, {hotel.name}</>} title="Settle Account">
+        <BackLink to={`/receptionist/bookings/${booking.id}`}>Return to Folio</BackLink>
+      </PageHeader>
 
-        <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div>
-            <p className="text-xs font-medium uppercase mb-2" style={{ color: '#A0717F', letterSpacing: '0.4em' }}>
-              Folio #{pad5(booking.id)} &mdash; {hotel.name}
-            </p>
-            <h1 className="text-3xl lg:text-5xl font-bold" style={{ color: '#EAD3CD', fontFamily: "'Georgia', serif" }}>Settle Account</h1>
-          </div>
-          <Link to={`/receptionist/bookings/${booking.id}`} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold uppercase transition-all duration-300 shrink-0"
-            style={{ color: '#CFCBCA', border: '1px solid rgba(207, 203, 202, 0.2)', letterSpacing: '0.1em' }}>
-            <Icon name="arrow-left" className="w-4 h-4" /> Return to Folio
-          </Link>
-        </div>
+      {flash && <div className="mb-8"><Alert variant={flash.variant}>{flash.message}</Alert></div>}
+      {error && (
+        <div className="mb-8 shake"><Alert variant="error">&#10007; {error}</Alert></div>
+      )}
 
-        {flash && <div className="mb-8"><Alert variant={flash.variant}>{flash.message}</Alert></div>}
-        {error && (
-          <div className="mb-8 p-4 rounded-xl" style={{ backgroundColor: 'rgba(239, 68, 68, 0.05)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
-            <p className="text-red-400 font-medium tracking-wide">✗ {error}</p>
-          </div>
-        )}
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+        <div className="lg:col-span-3 space-y-8 min-w-0">
+          <Section i={0} icon="user" title="Guest Identifiers">
+            <div className="grid grid-cols-2 gap-6">
+              <div className="col-span-2 sm:col-span-1"><Label>Guest Name</Label><p className="font-serif text-2xl text-[#EAD3CD]">{booking.user.name}</p></div>
+              <div className="col-span-2 sm:col-span-1 min-w-0"><Label>Email</Label><p className="text-sm text-[#CFCBCA] break-all">{booking.user.email}</p></div>
+              <div><Label>Arrival</Label><p className="text-sm font-semibold text-[#EAD3CD]">{fmtDate(booking.check_in_date)}</p></div>
+              <div><Label>Departure</Label><p className="text-sm font-semibold text-[#EAD3CD]">{fmtDate(booking.check_out_date)}</p></div>
+            </div>
+          </Section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-3 space-y-8">
-            <div className="rounded-2xl shadow-xl p-8" style={{ backgroundColor: '#383537', borderTop: '1px solid rgba(234, 211, 205, 0.1)' }}>
-              <h2 className="text-xl font-bold mb-6 flex items-center gap-3" style={{ color: '#EAD3CD', fontFamily: "'Georgia', serif" }}>
-                <span className="p-2 rounded-lg" style={{ backgroundColor: '#4E3B46' }}><Icon name="user" className="w-5 h-5" style={{ color: '#A0717F' }} /></span>
-                Guest Identifiers
-              </h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div className="col-span-2">
-                  <p className="text-xs font-medium uppercase mb-1" style={{ color: 'rgba(207, 203, 202, 0.5)', letterSpacing: '0.15em' }}>Guest Name</p>
-                  <p className="text-base font-bold" style={{ color: '#EAD3CD', fontFamily: "'Georgia', serif" }}>{booking.user.name}</p>
-                </div>
-                <div className="col-span-2">
-                  <p className="text-xs font-medium uppercase mb-1" style={{ color: 'rgba(207, 203, 202, 0.5)', letterSpacing: '0.15em' }}>Email</p>
-                  <p className="text-sm" style={{ color: '#CFCBCA' }}>{booking.user.email}</p>
-                </div>
-                <div className="col-span-2">
-                  <p className="text-xs font-medium uppercase mb-1" style={{ color: 'rgba(207, 203, 202, 0.5)', letterSpacing: '0.15em' }}>Arrival</p>
-                  <p className="text-sm font-semibold" style={{ color: '#EAD3CD' }}>{new Date(booking.check_in_date).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}</p>
-                </div>
-                <div className="col-span-2">
-                  <p className="text-xs font-medium uppercase mb-1" style={{ color: 'rgba(207, 203, 202, 0.5)', letterSpacing: '0.15em' }}>Departure</p>
-                  <p className="text-sm font-semibold" style={{ color: '#EAD3CD' }}>{new Date(booking.check_out_date).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}</p>
+          <Section i={1} icon="lock" title="Transaction Capture" className="glass-strong">
+            <div className="flex items-center gap-2 -mt-3 mb-6 text-[11px] uppercase font-semibold text-emerald-300/90" style={{ letterSpacing: '0.16em' }}>
+              <Icon name="shield-check" size="sm" /> Secure ledger entry
+            </div>
+
+            <form onSubmit={submit} className="space-y-7">
+              <div>
+                <FieldLabel>Mode of Transaction</FieldLabel>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[['payment', 'Record Payment'], ['refund', 'Issue Refund']].map(([val, label]) => (
+                    <label key={val} className={`press flex items-center gap-3 cursor-pointer p-4 rounded-2xl border transition-all duration-300 ${type === val ? 'bg-[#A0717F]/20 border-[#d9a9b5] shadow-[0_12px_30px_-16px_rgba(160,113,127,0.9)]' : 'bg-[#1A1515]/30 border-[#EAD3CD]/12 hover:border-[#b58290]/50'}`}>
+                      <input type="radio" name="type" value={val} checked={type === val} onChange={() => setType(val)} className="sr-only" />
+                      <span className={`w-5 h-5 rounded-full border-2 inline-flex items-center justify-center shrink-0 transition-colors ${type === val ? 'border-[#d9a9b5]' : 'border-[#EAD3CD]/30'}`}>
+                        <span className={`w-2.5 h-2.5 rounded-full bg-[#d9a9b5] transition-transform duration-300 ${type === val ? 'scale-100' : 'scale-0'}`} />
+                      </span>
+                      <span className={`text-sm font-bold uppercase tracking-wider ${type === val ? 'text-[#EAD3CD]' : 'text-[#CFCBCA]'}`}>{label}</span>
+                    </label>
+                  ))}
                 </div>
               </div>
-            </div>
 
-            <div className="rounded-2xl shadow-xl p-8" style={{ backgroundColor: '#383537', borderTop: '1px solid rgba(234, 211, 205, 0.1)' }}>
-              <h2 className="text-xl font-bold mb-8 flex items-center gap-3" style={{ color: '#EAD3CD', fontFamily: "'Georgia', serif" }}>
-                <span className="p-2 rounded-lg" style={{ backgroundColor: '#4E3B46' }}><Icon name="checkmark" className="w-5 h-5" style={{ color: '#A0717F' }} /></span>
-                Transaction Capture
-              </h2>
-
-              <form onSubmit={submit} className="space-y-8">
-                <div className="p-5 rounded-xl border border-[rgba(160,113,127,0.15)]" style={{ backgroundColor: '#2E2530' }}>
-                  <label className="block text-xs font-semibold uppercase mb-4" style={{ color: 'rgba(207, 203, 202, 0.6)', letterSpacing: '0.15em' }}>Mode of Transaction</label>
-                  <div className="grid grid-cols-2 gap-4">
-                    <label className="flex items-center cursor-pointer p-3 rounded-lg transition-colors border"
-                      style={{ backgroundColor: '#383537', borderColor: type === 'payment' ? '#A0717F' : 'rgba(160,113,127,0.3)' }}>
-                      <input type="radio" name="type" value="payment" checked={type === 'payment'} onChange={() => setType('payment')} className="w-4 h-4 rounded-full" style={{ accentColor: '#A0717F' }} />
-                      <span className="ml-3 text-sm font-bold uppercase tracking-wider" style={{ color: '#EAD3CD' }}>Record Payment</span>
-                    </label>
-                    <label className="flex items-center cursor-pointer p-3 rounded-lg transition-colors border"
-                      style={{ backgroundColor: '#383537', borderColor: type === 'refund' ? '#A0717F' : 'rgba(160,113,127,0.3)' }}>
-                      <input type="radio" name="type" value="refund" checked={type === 'refund'} onChange={() => setType('refund')} className="w-4 h-4 rounded-full" style={{ accentColor: '#A0717F' }} />
-                      <span className="ml-3 text-sm font-bold uppercase tracking-wider" style={{ color: '#CFCBCA' }}>Issue Refund</span>
-                    </label>
-                  </div>
+              <div>
+                <div className="flex flex-wrap justify-between items-end gap-2 mb-2">
+                  <FieldLabel>Transaction Amount</FieldLabel>
+                  <span className="text-xs font-medium text-[#CFCBCA]/55 mb-2">
+                    {remainingBalance > 0 ? `(Max Allowed: $${money(remainingBalance)})` : '(Account is fully paid)'}
+                  </span>
                 </div>
-
-                <div>
-                  <div className="flex justify-between items-end mb-2">
-                    <label className="block text-xs font-semibold uppercase relative top-1" style={{ color: '#A0717F', letterSpacing: '0.15em' }}>Transaction Amount</label>
-                    <span className="text-xs font-medium" style={{ color: 'rgba(207, 203, 202, 0.4)' }}>
-                      {remainingBalance > 0 ? `(Max Allowed: $${money(remainingBalance)})` : '(Account is fully paid)'}
-                    </span>
-                  </div>
-                  <div className="relative flex items-center p-2 rounded-lg border transition-colors duration-300" style={{ backgroundColor: '#2E2530', borderColor: 'rgba(160, 113, 127, 0.2)' }}>
-                    <span className="px-4 text-xl font-bold" style={{ color: '#A0717F', fontFamily: "'Georgia', serif" }}>$</span>
-                    <input type="number" step="0.01" min="0" placeholder="0.00" disabled={remainingBalance <= 0}
-                      value={amount} onChange={(e) => setAmount(e.target.value)} required
-                      className="w-full bg-transparent text-3xl font-bold placeholder-gray-500 focus:outline-none"
-                      style={{ color: '#EAD3CD', fontFamily: "'Georgia', serif" }} />
-                  </div>
-                  {errors.amount && <p className="text-red-400 text-xs mt-2">{errors.amount[0]}</p>}
+                <div className="flex items-center rounded-2xl border border-[#EAD3CD]/15 bg-[#1A1515]/40 px-4 py-2 transition-all focus-within:border-[#b58290] focus-within:shadow-[0_0_0_4px_rgba(160,113,127,0.18)]">
+                  <span className="pr-3 font-serif text-4xl text-gradient-rose">$</span>
+                  <input type="number" step="0.01" min="0" placeholder="0.00" disabled={remainingBalance <= 0}
+                    value={amount} onChange={(e) => setAmount(e.target.value)} required
+                    aria-invalid={errors.amount ? 'true' : undefined}
+                    className="w-full min-w-0 bg-transparent font-serif text-4xl sm:text-5xl text-[#EAD3CD] placeholder-[#CFCBCA]/30 focus:outline-none disabled:opacity-50" />
                 </div>
+                <FieldError>{errors.amount?.[0]}</FieldError>
+              </div>
 
-                <div>
-                  <label className="block text-xs font-semibold uppercase mb-2" style={{ color: 'rgba(207, 203, 202, 0.6)', letterSpacing: '0.15em' }}>Internal Memo / Remarks</label>
-                  <textarea maxLength={500} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)}
-                    placeholder="e.g. Card ending in 4242 processed..."
-                    className="w-full px-5 py-4 rounded-xl focus:outline-none transition-all duration-300"
-                    style={{ backgroundColor: '#2E2530', color: '#EAD3CD', border: '1px solid rgba(160, 113, 127, 0.2)', resize: 'none' }} />
+              <div>
+                <FieldLabel>Internal Memo / Remarks</FieldLabel>
+                <textarea maxLength={500} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)}
+                  placeholder="e.g. Card ending in 4242 processed..." className="field resize-none" />
+              </div>
+
+              <div className="pt-6 border-t border-[#EAD3CD]/10">
+                <button type="submit" disabled={remainingBalance <= 0}
+                  className="btn-rose btn-shine press w-full flex items-center justify-center gap-2 py-4 rounded-full text-sm font-bold uppercase disabled:opacity-50 disabled:cursor-not-allowed" style={{ letterSpacing: '0.12em' }}>
+                  <Icon name="lock" size="sm" /> Finalize Transaction
+                </button>
+                <p className="mt-3 text-center text-[11px] text-[#CFCBCA]/50">Every entry is signed with your staff account and recorded in the ledger.</p>
+              </div>
+            </form>
+          </Section>
+        </div>
+
+        <div className="lg:col-span-2 space-y-8 min-w-0">
+          <Section i={2} title="Ledger Overview">
+            <div className="space-y-4">
+              <div className="rounded-2xl p-5 bg-[#1A1515]/30 border border-[#A0717F]/25">
+                <Label>Total Billing Target</Label>
+                <p className="font-serif text-5xl text-[#EAD3CD] leading-none">${money(booking.total_amount)}</p>
+                <div className="mt-4 h-1.5 rounded-full bg-[#EAD3CD]/10 overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin="0" aria-valuemax="100">
+                  <div className="h-full rounded-full line-grow" style={{ width: `${pct}%`, background: 'var(--rose-gold)' }} />
                 </div>
+                <p className="mt-2 text-[11px] text-[#CFCBCA]/55"><CountUp value={Math.round(pct)} />% realized</p>
+              </div>
 
-                <div className="pt-6" style={{ borderTop: '1px solid rgba(160, 113, 127, 0.1)' }}>
-                  <button type="submit" disabled={remainingBalance <= 0}
-                    className={`w-full py-4 rounded-full text-sm font-bold uppercase transition-all duration-300 ${remainingBalance <= 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    style={{ backgroundColor: '#A0717F', color: '#FFFFFF', letterSpacing: '0.12em', boxShadow: '0 4px 15px rgba(160, 113, 127, 0.3)' }}>
-                    Finalize Transaction
-                  </button>
+              <div className="rounded-2xl p-5 bg-[#1A1515]/30 border border-[#EAD3CD]/8">
+                <div className="flex justify-between mb-3">
+                  <span className="text-sm font-semibold uppercase tracking-wider text-[#CFCBCA]">Collected</span>
+                  <span className="font-bold text-emerald-300">${money(amountPaid)}</span>
                 </div>
-              </form>
-            </div>
-          </div>
-
-          <div className="lg:col-span-2 space-y-8">
-            <div className="rounded-2xl shadow-xl p-8" style={{ backgroundColor: '#383537', borderTop: '1px solid rgba(234, 211, 205, 0.1)' }}>
-              <h3 className="text-xl font-bold mb-6" style={{ color: '#EAD3CD', fontFamily: "'Georgia', serif" }}>Ledger Overview</h3>
-              <div className="space-y-4">
-                <div className="rounded-xl p-5" style={{ backgroundColor: '#2E2530', border: '1px solid rgba(160, 113, 127, 0.2)' }}>
-                  <p className="text-xs font-medium uppercase mb-1" style={{ color: 'rgba(207, 203, 202, 0.5)', letterSpacing: '0.15em' }}>Total Billing Target</p>
-                  <p className="text-3xl font-bold" style={{ color: '#EAD3CD', fontFamily: "'Georgia', serif" }}>${money(booking.total_amount)}</p>
-                </div>
-
-                <div className="rounded-xl p-5" style={{ backgroundColor: '#2E2530', border: '1px solid rgba(160, 113, 127, 0.05)' }}>
+                {amountRefunded > 0 && (
                   <div className="flex justify-between mb-3">
-                    <span className="text-sm font-semibold uppercase tracking-wider" style={{ color: '#CFCBCA' }}>Collected</span>
-                    <span className="font-bold" style={{ color: '#4ADE80' }}>${money(amountPaid)}</span>
+                    <span className="text-sm font-semibold uppercase tracking-wider text-[#CFCBCA]">Refunded</span>
+                    <span className="font-bold text-amber-300">-${money(amountRefunded)}</span>
                   </div>
-                  {amountRefunded > 0 && (
-                    <div className="flex justify-between mb-3">
-                      <span className="text-sm font-semibold uppercase tracking-wider" style={{ color: '#CFCBCA' }}>Refunded</span>
-                      <span className="font-bold" style={{ color: '#FACC15' }}>-${money(amountRefunded)}</span>
-                    </div>
-                  )}
-                  {amountNetPaid > 0 && (
-                    <div className="flex justify-between pt-3 border-t border-[rgba(234,211,205,0.05)]">
-                      <span className="text-sm font-semibold uppercase tracking-wider" style={{ color: '#A0717F' }}>Net Realized</span>
-                      <span className="font-bold" style={{ color: '#A0717F' }}>${money(amountNetPaid)}</span>
-                    </div>
-                  )}
-                </div>
-
-                {remainingBalance > 0 ? (
-                  <div className="rounded-xl p-5" style={{ backgroundColor: 'rgba(239, 68, 68, 0.05)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
-                    <p className="text-xs font-bold uppercase mb-1" style={{ color: '#F87171', letterSpacing: '0.15em' }}>Outstanding Balance</p>
-                    <p className="text-3xl font-bold" style={{ color: '#F87171', fontFamily: "'Georgia', serif" }}>${money(remainingBalance)}</p>
-                  </div>
-                ) : (
-                  <div className="rounded-xl p-5" style={{ backgroundColor: 'rgba(34, 197, 94, 0.05)', border: '1px solid rgba(34, 197, 94, 0.2)' }}>
-                    <p className="text-xs font-bold uppercase mb-1" style={{ color: '#4ADE80', letterSpacing: '0.15em' }}>Account Status</p>
-                    <p className="text-3xl font-bold" style={{ color: '#4ADE80', fontFamily: "'Georgia', serif" }}>Settled</p>
+                )}
+                {amountNetPaid > 0 && (
+                  <div className="flex justify-between pt-3 border-t border-[#EAD3CD]/10">
+                    <span className="text-sm font-semibold uppercase tracking-wider text-[#e3b9c4]">Net Realized</span>
+                    <span className="font-bold text-[#e3b9c4]">${money(amountNetPaid)}</span>
                   </div>
                 )}
               </div>
+
+              {remainingBalance > 0 ? (
+                <div className="rounded-2xl p-5 bg-rose-500/10 border border-rose-300/30">
+                  <p className="text-[11px] font-bold uppercase text-rose-300 mb-1" style={{ letterSpacing: '0.18em' }}>Outstanding Balance</p>
+                  <p className="font-serif text-5xl text-rose-300 leading-none">${money(remainingBalance)}</p>
+                </div>
+              ) : (
+                <div className="rounded-2xl p-5 bg-emerald-400/10 border border-emerald-300/30 animate-scale-in">
+                  <p className="text-[11px] font-bold uppercase text-emerald-300 mb-1" style={{ letterSpacing: '0.18em' }}>Account Status</p>
+                  <p className="font-serif text-5xl text-emerald-300 leading-none flex items-center gap-3"><Icon name="check-circle" size="xl" /> Settled</p>
+                </div>
+              )}
             </div>
+          </Section>
 
-            <div className="rounded-2xl shadow-xl p-8" style={{ backgroundColor: '#383537', borderTop: '1px solid rgba(234, 211, 205, 0.1)' }}>
-              <h3 className="text-xl font-bold mb-6" style={{ color: '#EAD3CD', fontFamily: "'Georgia', serif" }}>Transaction Log</h3>
-
-              {booking.payments?.length > 0 ? (
-                <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
-                  {booking.payments.map((payment) => (
-                    <div key={payment.id} className="rounded-xl p-4 border"
-                      style={{ backgroundColor: '#2E2530', borderColor: payment.type === 'payment' ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)' }}>
-                      <div className="flex justify-between items-start mb-3">
+          <Section i={3} title="Transaction Log">
+            {log.length > 0 ? (
+              <div className="space-y-4 max-h-[420px] overflow-y-auto pr-1 stagger">
+                {log.map((payment) => {
+                  const isPay = payment.type === 'payment'
+                  return (
+                    <div key={payment.id} className={`rounded-2xl p-4 border bg-[#1A1515]/30 ${isPay ? 'border-emerald-300/25' : 'border-rose-300/25'}`}>
+                      <div className="flex justify-between items-start gap-3 mb-3">
                         <div>
-                          <p className="font-bold text-sm uppercase tracking-wider" style={{ color: payment.type === 'payment' ? '#4ADE80' : '#F87171' }}>
-                            {payment.type === 'payment' ? 'Payment' : 'Refund'}
-                          </p>
-                          <p className="text-xs mt-1" style={{ color: 'rgba(207, 203, 202, 0.5)' }}>
+                          <p className={`font-bold text-sm uppercase tracking-wider ${isPay ? 'text-emerald-300' : 'text-rose-300'}`}>{isPay ? 'Payment' : 'Refund'}</p>
+                          <p className="text-xs mt-1 text-[#CFCBCA]/55">
                             {new Date(payment.payment_date).toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
                           </p>
                         </div>
-                        <span className="text-lg font-bold" style={{ color: payment.type === 'payment' ? '#4ADE80' : '#F87171' }}>
-                          {payment.type === 'payment' ? '+' : '-'}${money(payment.amount)}
-                        </span>
+                        <span className={`font-serif text-2xl ${isPay ? 'text-emerald-300' : 'text-rose-300'}`}>{isPay ? '+' : '-'}${money(payment.amount)}</span>
                       </div>
 
-                      {payment.notes && <p className="text-sm italic mb-4" style={{ color: '#CFCBCA' }}>"{payment.notes}"</p>}
+                      {payment.notes && <p className="text-sm italic mb-3 text-[#CFCBCA] break-words">"{payment.notes}"</p>}
 
-                      <div className="flex justify-between items-center pt-3 border-t border-[rgba(234,211,205,0.05)]">
-                        <div className="flex items-center gap-2">
-                          <Icon name="user" className="w-3 h-3 text-gray-500" />
-                          <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'rgba(207, 203, 202, 0.5)' }}>{payment.processed_by_user?.name ?? payment.processedBy?.name}</span>
+                      <div className="flex justify-between items-center gap-3 pt-3 border-t border-[#EAD3CD]/10">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Icon name="user" size="xs" className="text-[#CFCBCA]/50 shrink-0" />
+                          <span className="text-xs font-semibold uppercase tracking-wider text-[#CFCBCA]/55 truncate">{payment.processed_by_user?.name ?? payment.processedBy?.name}</span>
                         </div>
                         {payment.processed_by === user?.id && (
-                          <button type="button" onClick={() => deletePayment(payment.id)} className="text-xs uppercase font-bold transition-colors" style={{ color: '#F87171', letterSpacing: '0.1em' }}>
+                          <button type="button" onClick={() => deletePayment(payment.id)} className="text-xs uppercase font-bold text-rose-300 hover:text-rose-200 transition-colors" style={{ letterSpacing: '0.1em' }}>
                             Revoke
                           </button>
                         )}
                       </div>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="rounded-xl p-8 text-center" style={{ backgroundColor: '#2E2530', border: '1px solid rgba(160, 113, 127, 0.1)' }}>
-                  <p className="text-sm italic" style={{ color: 'rgba(207, 203, 202, 0.4)' }}>No financial operations have been securely logged.</p>
-                </div>
-              )}
-            </div>
-          </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className="rounded-2xl p-8 text-center bg-[#1A1515]/30 border border-[#EAD3CD]/10">
+                <Icon name="file" size="lg" className="mx-auto mb-3 text-[#b58290]/60 animate-float" />
+                <p className="text-sm italic text-[#CFCBCA]/60">No financial operations have been securely logged.</p>
+              </div>
+            )}
+          </Section>
         </div>
       </div>
     </Layout>

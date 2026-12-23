@@ -1,4 +1,4 @@
-# Nocturnal Luxury — Hotel Management System
+# Nocturnal Luxury: Hotel Management System
 
 ![Project Theme](https://img.shields.io/badge/Theme-Nocturnal%20Luxury-A0717F?style=for-the-badge)
 ![Tech Stack](https://img.shields.io/badge/Stack-Laravel%20%7C%20Tailwind%20%7C%20Vite-black?style=for-the-badge)

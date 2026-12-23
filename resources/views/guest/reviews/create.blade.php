@@ -34,7 +34,7 @@
                         </div>
                         <div class="space-y-1">
                             <p class="text-[9px] uppercase tracking-widest text-[#CFCBCA]">Period</p>
-                            <p class="text-xs text-[#EAD3CD]">{{ $booking->check_in_date->format('M d') }} — {{ $booking->check_out_date->format('d, Y') }}</p>
+                            <p class="text-xs text-[#EAD3CD]">{{ $booking->check_in_date->format('M d') }} to {{ $booking->check_out_date->format('d, Y') }}</p>
                         </div>
                     </div>
                 </div>

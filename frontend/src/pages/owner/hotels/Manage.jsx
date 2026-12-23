@@ -3,8 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import Layout from '../../../components/Layout'
 import Breadcrumbs from '../../../components/Breadcrumbs'
 import Alert from '../../../components/Alert'
+import Icon from '../../../components/Icon'
 import api from '../../../lib/api'
 import { money, ucfirst } from '../format'
+import { PageHeader, PageSkeleton, Panel, Pill, btnGhost, btnPrimary, td, th } from '../ui'
 
 const emptyForm = { room_number: '', type: '', capacity: '', price: '' }
 
@@ -67,66 +69,64 @@ export default function HotelManage() {
     }
   }
 
-  if (!hotel) return <Layout><p className="text-[#CFCBCA]">Loading…</p></Layout>
+  if (!hotel) return <Layout><PageSkeleton rows={2} /></Layout>
+
+  const statusTone = (s) => (s === 'Occupied' ? 'rose' : s === 'Disabled' ? 'red' : s === 'Maintenance' ? 'amber' : s === 'Cleaning' ? 'blue' : s === 'Available' ? 'green' : 'mist')
+  const dead = 'cursor-not-allowed text-[#CFCBCA]/30 font-semibold'
+  const lbl = 'block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#CFCBCA]/80 mb-2'
 
   return (
     <Layout>
       <Breadcrumbs links={[{ label: 'Owner Dashboard', url: '/owner/dashboard' }, { label: 'Manage Hotel', url: '#' }]} />
 
-      <div className="flex justify-between items-center mb-8">
-        <h2 className="text-3xl font-bold text-[#EAD3CD]">{hotel.name} - Management</h2>
-        <Link to="/owner/hotels" className="border border-[#4E3B46] hover:bg-[#2A2729] text-[#CFCBCA] font-semibold px-6 py-2 rounded transition">
-          Back to Hotels
-        </Link>
-      </div>
+      <PageHeader
+        eyebrow="Room Management"
+        title={`${hotel.name} - Management`}
+        actions={<Link to="/owner/hotels" className={btnGhost}>Back to Hotels</Link>}
+      />
 
       {flash && <Alert variant="success" className="mb-6">{flash}</Alert>}
       {error && <Alert variant="error" className="mb-6" dismissible={false}>{error}</Alert>}
 
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg p-8">
-        <div className="flex justify-between items-center mb-6">
-          <h3 className="text-2xl font-bold text-[#EAD3CD]">Room Management</h3>
-          <button onClick={openAdd} className="bg-[#A0717F] hover:bg-[#8F6470] text-white font-semibold px-6 py-2 rounded transition">
-            Add New Room
-          </button>
-        </div>
-
+      <Panel
+        eyebrow="Inventory" title="Room Management" flush i={1}
+        action={<button onClick={openAdd} className={btnPrimary}><Icon name="plus" size="sm" />Add New Room</button>}
+      >
         {hotel.rooms?.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-[#2A2729] border-b border-[#4E3B46]">
+          <div className="scroll-x">
+            <table className="w-full min-w-[40rem] text-left">
+              <thead className="border-y border-[#EAD3CD]/10 bg-[#1A1515]/40">
                 <tr>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Room Number</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Type</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Capacity</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Price</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Action</th>
+                  {['Room Number', 'Type', 'Capacity', 'Price', 'Status', 'Action'].map((h) => <th key={h} className={th}>{h}</th>)}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#EAD3CD]/10">
                 {hotel.rooms.map((room) => (
-                  <tr key={room.id} className="border-b border-[#4E3B46] hover:bg-[#2A2729]/50">
-                    <td className="px-6 py-4 text-sm text-[#EAD3CD] font-semibold">{room.room_number}</td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{ucfirst(room.room_type)}</td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{room.capacity} guests</td>
-                    <td className="px-6 py-4 text-sm text-[#EAD3CD] font-semibold">${money(room.price_per_night)}</td>
-                    <td className="px-6 py-4 text-sm flex gap-3">
-                      {room.status === 'Occupied' ? (
-                        <>
-                          <button disabled className="text-[#4E3B46] cursor-not-allowed font-semibold" title="Cannot edit occupied room">Edit</button>
-                          <button disabled className="text-[#4E3B46] cursor-not-allowed font-semibold" title="Cannot disable occupied room">Disable</button>
-                        </>
-                      ) : room.status === 'Disabled' ? (
-                        <>
-                          <button disabled className="text-[#4E3B46] cursor-not-allowed font-semibold" title="Room is disabled">Edit</button>
-                          <button disabled className="text-[#4E3B46] cursor-not-allowed font-semibold" title="Room is already disabled">Disable</button>
-                        </>
-                      ) : (
-                        <>
-                          <button onClick={() => openEdit(room)} className="text-[#A0717F] hover:text-[#EAD3CD] font-semibold transition">Edit</button>
-                          <button onClick={() => disableRoom(room)} className="text-[#CFCBCA] hover:text-red-500 font-semibold transition">Disable</button>
-                        </>
-                      )}
+                  <tr key={room.id} className="transition-colors hover:bg-[#A0717F]/10">
+                    <td className={`${td} font-serif text-xl font-semibold text-[#EAD3CD]`}>{room.room_number}</td>
+                    <td className={td}>{ucfirst(room.room_type)}</td>
+                    <td className={td}>{room.capacity} guests</td>
+                    <td className={`${td} font-semibold text-[#EAD3CD]`}>${money(room.price_per_night)}</td>
+                    <td className={td}>{room.status ? <Pill tone={statusTone(room.status)}>{room.status}</Pill> : null}</td>
+                    <td className={td}>
+                      <div className="flex gap-4 text-sm">
+                        {room.status === 'Occupied' ? (
+                          <>
+                            <button disabled className={dead} title="Cannot edit occupied room">Edit</button>
+                            <button disabled className={dead} title="Cannot disable occupied room">Disable</button>
+                          </>
+                        ) : room.status === 'Disabled' ? (
+                          <>
+                            <button disabled className={dead} title="Room is disabled">Edit</button>
+                            <button disabled className={dead} title="Room is already disabled">Disable</button>
+                          </>
+                        ) : (
+                          <>
+                            <button onClick={() => openEdit(room)} className="link-underline font-semibold text-[#e3b9c4] transition hover:text-[#EAD3CD]">Edit</button>
+                            <button onClick={() => disableRoom(room)} className="font-semibold text-[#CFCBCA] transition hover:text-rose-300">Disable</button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -134,42 +134,39 @@ export default function HotelManage() {
             </table>
           </div>
         ) : (
-          <div className="text-center py-8 border-t border-[#4E3B46]">
-            <p className="text-[#CFCBCA] text-lg mb-4">No rooms added yet</p>
-            <button onClick={openAdd} className="inline-block bg-[#A0717F] hover:bg-[#8F6470] text-white font-semibold px-6 py-2 rounded transition">
-              Add First Room
-            </button>
+          <div className="px-5 pb-8">
+            <div className="rounded-2xl border border-dashed border-[#b58290]/30 px-6 py-12 text-center">
+              <p className="font-serif text-3xl text-[#EAD3CD] mb-2">No rooms added yet</p>
+              <p className="text-sm text-[#CFCBCA]/70 mb-6">Your rooms will appear here once added.</p>
+              <button onClick={openAdd} className={btnPrimary}>Add First Room</button>
+            </div>
           </div>
         )}
-      </div>
+      </Panel>
 
       {/* Add/Edit Room Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 bg-[#1A1515] bg-opacity-80 z-50 flex items-center justify-center"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#1A1515]/80 p-4 backdrop-blur-sm animate-fade-in"
           onClick={(e) => { if (e.target === e.currentTarget) setModalOpen(false) }}
         >
-          <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-xl p-8 w-full max-w-md mx-4">
-            <h3 className="text-2xl font-bold text-[#EAD3CD] mb-6">{editingRoomId ? 'Edit Room' : 'Add New Room'}</h3>
+          <div className="glass-strong hairline animate-scale-in my-auto w-full max-w-md rounded-[1.5rem] p-6 sm:p-8">
+            <p className="eyebrow mb-2">Room</p>
+            <h3 className="display-md mb-6">{editingRoomId ? 'Edit Room' : 'Add New Room'}</h3>
 
             <form onSubmit={submitRoom}>
-              <div className="mb-4">
-                <label className="block text-[#CFCBCA] font-semibold mb-2">Room Number</label>
+              <div className="mb-5">
+                <label className={lbl}>Room Number</label>
                 <input
                   type="text" required value={form.room_number}
                   onChange={(e) => setForm({ ...form, room_number: e.target.value })}
-                  className="w-full px-4 py-2 border border-[#4E3B46] bg-[#2A2729] text-[#EAD3CD] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A0717F]"
-                  placeholder="e.g., 101, 102"
+                  className="field" placeholder="e.g., 101, 102"
                 />
               </div>
 
-              <div className="mb-4">
-                <label className="block text-[#CFCBCA] font-semibold mb-2">Room Type</label>
-                <select
-                  required value={form.type}
-                  onChange={(e) => setForm({ ...form, type: e.target.value })}
-                  className="w-full px-4 py-2 border border-[#4E3B46] bg-[#2A2729] text-[#EAD3CD] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A0717F]"
-                >
+              <div className="mb-5">
+                <label className={lbl}>Room Type</label>
+                <select required value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="field">
                   <option value="">Select Type</option>
                   <option value="single">Single</option>
                   <option value="double">Double</option>
@@ -177,33 +174,27 @@ export default function HotelManage() {
                 </select>
               </div>
 
-              <div className="mb-4">
-                <label className="block text-[#CFCBCA] font-semibold mb-2">Capacity (Guests)</label>
+              <div className="mb-5">
+                <label className={lbl}>Capacity (Guests)</label>
                 <input
                   type="number" required min="1" value={form.capacity}
                   onChange={(e) => setForm({ ...form, capacity: e.target.value })}
-                  className="w-full px-4 py-2 border border-[#4E3B46] bg-[#2A2729] text-[#EAD3CD] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A0717F]"
-                  placeholder="e.g., 2"
+                  className="field" placeholder="e.g., 2"
                 />
               </div>
 
-              <div className="mb-6">
-                <label className="block text-[#CFCBCA] font-semibold mb-2">Price per Night</label>
+              <div className="mb-8">
+                <label className={lbl}>Price per Night</label>
                 <input
                   type="number" required min="0" step="0.01" value={form.price}
                   onChange={(e) => setForm({ ...form, price: e.target.value })}
-                  className="w-full px-4 py-2 border border-[#4E3B46] bg-[#2A2729] text-[#EAD3CD] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A0717F]"
-                  placeholder="e.g., 99.99"
+                  className="field" placeholder="e.g., 99.99"
                 />
               </div>
 
-              <div className="flex gap-4">
-                <button type="button" onClick={() => setModalOpen(false)} className="flex-1 border border-[#4E3B46] hover:bg-[#2A2729] text-[#CFCBCA] font-semibold py-2 rounded transition">
-                  Cancel
-                </button>
-                <button type="submit" className="flex-1 bg-[#A0717F] hover:bg-[#8F6470] text-white font-semibold py-2 rounded transition">
-                  Save Room
-                </button>
+              <div className="flex gap-3">
+                <button type="button" onClick={() => setModalOpen(false)} className={`${btnGhost} flex-1`}>Cancel</button>
+                <button type="submit" className={`${btnPrimary} flex-1`}>Save Room</button>
               </div>
             </form>
           </div>

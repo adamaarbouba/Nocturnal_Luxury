@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Layout from '../../components/Layout'
 import Breadcrumbs from '../../components/Breadcrumbs'
+import Icon from '../../components/Icon'
 import api from '../../lib/api'
+import { Aurora, ErrorState, Label, PageHeader, PageSkeleton, Pill } from './ui'
 
-const statusClasses = {
-  pending: 'bg-yellow-900/50 text-yellow-300 border border-yellow-800',
-  approved: 'bg-green-900/50 text-green-300 border border-green-800',
-  rejected: 'bg-red-900/50 text-red-300 border border-red-800',
-}
+const statusTone = { pending: 'pending', approved: 'approved', rejected: 'rejected' }
 const ucfirst = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '')
 
 export default function HotelRequestShow() {
@@ -21,8 +19,8 @@ export default function HotelRequestShow() {
     api.get(`/admin/hotel-requests/${id}`).then((res) => setRequest(res.data.request)).catch(() => setRequest({ error: true }))
   useEffect(() => { load() }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!request) return <Layout><div className="py-24 text-center text-[#CFCBCA]">Loading…</div></Layout>
-  if (request.error) return <Layout><div className="py-24 text-center text-[#CFCBCA]">Failed to load request.</div></Layout>
+  if (!request) return <Layout><Aurora /><PageSkeleton rows={3} label="Loading request" /></Layout>
+  if (request.error) return <Layout><ErrorState>Failed to load request.</ErrorState></Layout>
 
   const approve = async () => {
     try {
@@ -45,91 +43,73 @@ export default function HotelRequestShow() {
     }
   }
 
+  const fields = [
+    ['Owner Email', request.owner?.email, 'mail'],
+    ['Hotel Address', request.address, 'map-pin'],
+    ['Hotel Contact Email', request.email, 'mail'],
+  ]
+
   return (
     <Layout>
-      <div className="max-w-7xl mx-auto px-4 pt-8">
+      <Aurora />
+      <div className="relative z-10 max-w-4xl mx-auto">
         <Breadcrumbs links={[
           { label: 'Admin', url: '/admin' },
           { label: 'Hotel Requests', url: '/admin/hotel-requests' },
           { label: request.name, url: '#' },
         ]} />
-      </div>
 
-      {/* Page Header */}
-      <div
-        className="mb-8 border-b border-[#4E3B46] flex justify-between items-start"
-        style={{ background: 'linear-gradient(180deg, rgba(42, 39, 41, 0.5) 0%, transparent 100%)' }}
-      >
-        <div className="py-6 px-4">
-          <h1 className="text-3xl font-semibold text-[#EAD3CD]">Request: {request.name}</h1>
-          <p className="text-sm mt-2 text-[#CFCBCA]">Submitted by {request.owner?.name}</p>
-        </div>
-        <div className="py-6 px-4">
-          <Link to="/admin/hotel-requests" className="px-4 py-2 text-sm border border-[#4E3B46] text-[#CFCBCA] rounded-lg hover:bg-[#2A2729] transition">
-            Back to Requests
+        <PageHeader eyebrow="Hotel Submission" title={`Request: ${request.name}`} subtitle={`Submitted by ${request.owner?.name}`}>
+          <Link to="/admin/hotel-requests" className="press btn-shine inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-[11px] font-bold uppercase text-[#EAD3CD] bg-[#EAD3CD]/5 border border-[#EAD3CD]/15 hover:bg-[#EAD3CD]/10 hover:border-[#b58290]/50 transition" style={{ letterSpacing: '0.2em' }}>
+            <Icon name="arrow-left" className="w-4! h-4!" /> Back to Requests
           </Link>
-        </div>
-      </div>
+        </PageHeader>
 
-      <div className="max-w-4xl mx-auto mb-8">
-        <div className="border border-[#4E3B46] rounded-lg p-6 bg-[#383537]">
-          <h3 className="text-sm font-semibold text-[#EAD3CD] uppercase tracking-wider mb-4">Request Details</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="border-b border-[#4E3B46] pb-4">
-              <p className="text-xs text-[#CFCBCA] font-medium">Status</p>
-              <div className="mt-2 text-sm">
-                <span className={`text-xs px-2.5 py-1 rounded font-medium ${statusClasses[request.status] ?? ''}`}>
-                  {ucfirst(request.status)}
-                </span>
+        <section className="glass-strong hairline rounded-3xl p-7 sm:p-10 animate-fade-up" style={{ '--i': 2 }}>
+          <div className="flex items-center justify-between gap-4 mb-9">
+            <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#EAD3CD]">Request Details</h3>
+            <Pill tone={statusTone[request.status] ?? 'neutral'} pulse={request.status === 'pending'}>{ucfirst(request.status)}</Pill>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-7">
+            {fields.map(([label, value, icon], i) => (
+              <div key={label} className={`flex gap-4 pb-6 border-b border-[#EAD3CD]/8 min-w-0 ${i === 1 ? 'md:col-span-2' : ''}`}>
+                <span className="w-10 h-10 shrink-0 rounded-xl surface-raised flex items-center justify-center text-[#b58290]"><Icon name={icon} className="w-5! h-5!" /></span>
+                <div className="min-w-0">
+                  <Label className="mb-1.5">{label}</Label>
+                  <p className="text-sm text-[#EAD3CD] break-words">{value}</p>
+                </div>
               </div>
-            </div>
-            <div className="border-b border-[#4E3B46] pb-4">
-              <p className="text-xs text-[#CFCBCA] font-medium">Owner Email</p>
-              <p className="text-sm text-[#EAD3CD] mt-2">{request.owner?.email}</p>
-            </div>
-            <div className="border-b border-[#4E3B46] pb-4">
-              <p className="text-xs text-[#CFCBCA] font-medium">Hotel Address</p>
-              <p className="text-sm text-[#EAD3CD] mt-2">{request.address}</p>
-            </div>
-            <div className="border-b border-[#4E3B46] pb-4">
-              <p className="text-xs text-[#CFCBCA] font-medium">Hotel Contact Email</p>
-              <p className="text-sm text-[#EAD3CD] mt-2">{request.email}</p>
-            </div>
+            ))}
           </div>
 
           {request.description && (
-            <div className="border-t border-[#4E3B46] mt-6 pt-6">
-              <p className="text-xs text-[#CFCBCA] font-medium">Description provided</p>
-              <p className="text-sm text-[#EAD3CD] mt-2">{request.description}</p>
+            <div className="mt-8">
+              <Label className="mb-2">Description provided</Label>
+              <p className="text-sm sm:text-base text-[#CFCBCA] leading-relaxed">{request.description}</p>
             </div>
           )}
 
           {request.admin_notes && (
-            <div className="border-t border-[#4E3B46] mt-6 pt-6">
-              <p className="text-xs text-[#CFCBCA] font-medium">Admin Notes</p>
-              <p className="text-sm text-[#EAD3CD] mt-2">{request.admin_notes}</p>
+            <div className="mt-8 rounded-2xl p-5 bg-[#A0717F]/10 border border-[#A0717F]/25">
+              <Label className="mb-2">Admin Notes</Label>
+              <p className="text-sm text-[#EAD3CD]">{request.admin_notes}</p>
             </div>
           )}
 
-          {error && <p className="text-sm text-red-400 mt-4">{error}</p>}
+          {error && <p className="shake text-sm text-rose-300 mt-6 px-4 py-3 rounded-xl bg-rose-500/10 border border-rose-300/25" role="alert">{error}</p>}
 
           {request.status === 'pending' && (
-            <div className="mt-8 flex gap-4">
-              <button
-                onClick={approve}
-                className="px-6 py-2 rounded-lg font-medium text-white transition-colors bg-[#A0717F] hover:bg-[#8F6470]"
-              >
+            <div className="mt-10 pt-8 border-t border-[#EAD3CD]/10 flex flex-col sm:flex-row gap-3">
+              <button onClick={approve} className="btn-rose btn-shine press px-9 py-4 rounded-xl text-[11px] font-bold uppercase flex-1 sm:flex-none" style={{ letterSpacing: '0.2em' }}>
                 Approve
               </button>
-              <button
-                onClick={reject}
-                className="px-6 py-2 rounded-lg font-medium border border-[#4E3B46] text-[#CFCBCA] hover:bg-[#2A2729] transition"
-              >
+              <button onClick={reject} className="press px-9 py-4 rounded-xl text-[11px] font-bold uppercase text-[#CFCBCA] border border-[#EAD3CD]/15 hover:border-rose-300/50 hover:text-rose-200 hover:bg-rose-500/10 transition flex-1 sm:flex-none" style={{ letterSpacing: '0.2em' }}>
                 Reject
               </button>
             </div>
           )}
-        </div>
+        </section>
       </div>
     </Layout>
   )

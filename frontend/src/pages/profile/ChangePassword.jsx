@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../../lib/api'
 import Layout from '../../components/Layout'
+import Icon from '../../components/Icon'
+import { Ambient, PageHeader } from '../guest/ui'
 
 export default function ProfileChangePassword() {
   const navigate = useNavigate()
@@ -25,23 +27,19 @@ export default function ProfileChangePassword() {
     }
   }
 
+  const lbl = 'block eyebrow !text-[0.62rem] !tracking-[0.25em] mb-2.5'
+  const inv = (m) => (m ? { 'aria-invalid': 'true' } : {})
+
   return (
     <Layout>
-      {/* Main Content */}
-      <div style={{ backgroundColor: 'transparent', minHeight: '100vh' }}>
-        <div className="max-w-3xl mx-auto px-4 py-12">
-          {/* Header */}
-          <div className="mb-8">
-            <Link to="/profile"
-              className="text-[#A0717F] hover:text-[#EAD3CD] text-sm font-semibold mb-4 inline-block">
-              ← Back to Profile
-            </Link>
-            <h2 className="text-3xl font-bold text-[#EAD3CD]">Change Password</h2>
-          </div>
+      <div className="relative">
+        <Ambient />
+        <div className="relative max-w-2xl mx-auto">
+          <PageHeader eyebrow="Security" title={<>Change <span className="text-gradient-rose">Password</span></>}
+            actions={<Link to="/profile" className="link-underline text-sm font-semibold text-[#d9b0bb] hover:text-[#EAD3CD] transition-colors">← Back to Profile</Link>} />
 
           {allErrors.length > 0 && (
-            <div className="border rounded-lg p-4 mb-8"
-              style={{ backgroundColor: 'rgba(255, 142, 139, 0.1)', borderColor: '#4E3B46', color: '#ff8e8b' }}>
+            <div className="shake rounded-2xl p-5 mb-8 border border-rose-300/30 bg-rose-500/10 text-[#ff8e8b]" role="alert">
               <h3 className="font-semibold mb-3">Please fix the following errors:</h3>
               <ul className="list-disc list-inside space-y-1">
                 {allErrors.map((error, i) => <li key={i}>{error}</li>)}
@@ -50,52 +48,42 @@ export default function ProfileChangePassword() {
           )}
 
           {/* Change Password Form */}
-          <form onSubmit={handleSubmit}
-            className="rounded-2xl shadow-sm p-8 border border-transparent hover:shadow-lg transition"
-            style={{ backgroundColor: '#383537' }}>
-            {/* Current Password */}
+          <form onSubmit={handleSubmit} className="animate-fade-up glass-strong hairline rounded-[1.75rem] p-6 sm:p-10" style={{ '--i': 2 }}>
+            <div className="flex items-center gap-3 mb-8 text-[#CFCBCA]/75 text-sm">
+              <span className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center border border-[#b58290]/35 bg-[#A0717F]/15 text-[#d9b0bb]"><Icon name="shield-check" size="sm" /></span>
+              Update your password for security
+            </div>
+
             <div className="mb-6">
-              <label htmlFor="current_password" className="block text-sm font-semibold text-[#CFCBCA] mb-2">Current
-                Password</label>
+              <label htmlFor="current_password" className={lbl}>Current Password</label>
               <input type="password" name="current_password" id="current_password"
                 value={form.current_password} onChange={set('current_password')}
-                className={`w-full px-4 py-2 rounded-lg focus:ring-2 focus:border-transparent outline-none transition ${errors.current_password ? 'border-[#ff8e8b]' : ''}`}
-                style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729', color: '#CFCBCA' }} required />
-              {errors.current_password && <p className="text-[#ff8e8b] text-sm mt-2">{errors.current_password[0]}</p>}
+                className="field" {...inv(errors.current_password)} required />
+              {errors.current_password && <p className="animate-fade-up text-[#ff8e8b] text-sm mt-2">{errors.current_password[0]}</p>}
             </div>
 
-            {/* New Password */}
             <div className="mb-6">
-              <label htmlFor="password" className="block text-sm font-semibold text-[#CFCBCA] mb-2">New Password</label>
+              <label htmlFor="password" className={lbl}>New Password</label>
               <input type="password" name="password" id="password"
                 value={form.password} onChange={set('password')}
-                className={`w-full px-4 py-2 rounded-lg focus:ring-2 focus:border-transparent outline-none transition ${errors.password ? 'border-[#ff8e8b]' : ''}`}
-                style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729', color: '#CFCBCA' }} required />
-              {errors.password && <p className="text-[#ff8e8b] text-sm mt-2">{errors.password[0]}</p>}
+                className="field" {...inv(errors.password)} required />
+              {errors.password && <p className="animate-fade-up text-[#ff8e8b] text-sm mt-2">{errors.password[0]}</p>}
             </div>
 
-            {/* Confirm Password */}
             <div className="mb-8">
-              <label htmlFor="password_confirmation" className="block text-sm font-semibold text-[#CFCBCA] mb-2">Confirm
-                Password</label>
+              <label htmlFor="password_confirmation" className={lbl}>Confirm Password</label>
               <input type="password" name="password_confirmation" id="password_confirmation"
                 value={form.password_confirmation} onChange={set('password_confirmation')}
-                className="w-full px-4 py-2 rounded-lg focus:ring-2 focus:border-transparent outline-none transition"
-                style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729', color: '#CFCBCA' }} required />
-              {errors.password_confirmation && <p className="text-[#ff8e8b] text-sm mt-2">{errors.password_confirmation[0]}</p>}
+                className="field" required />
+              {errors.password_confirmation && <p className="animate-fade-up text-[#ff8e8b] text-sm mt-2">{errors.password_confirmation[0]}</p>}
             </div>
 
-            {/* Buttons */}
-            <div className="flex gap-4 pt-6" style={{ borderTop: '1px solid #4E3B46' }}>
-              <Link to="/profile" className="flex-1 text-center px-6 py-3 rounded-lg transition"
-                style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729', color: '#CFCBCA' }}>
+            <div className="flex flex-col-reverse sm:flex-row gap-4 pt-7 border-t border-[#EAD3CD]/10">
+              <Link to="/profile" className="press btn-shine flex-1 text-center px-6 py-3.5 rounded-full text-[11px] font-bold uppercase tracking-[0.2em] text-[#EAD3CD] bg-[#EAD3CD]/5 border border-[#EAD3CD]/15 hover:bg-[#EAD3CD]/10 hover:border-[#b58290]/50">
                 Cancel
               </Link>
               <button type="submit" disabled={saving}
-                className="flex-1 text-white font-semibold px-6 py-3 rounded-lg transition"
-                style={{ backgroundColor: '#A0717F' }}
-                onMouseOver={e => (e.currentTarget.style.backgroundColor = '#8F6470')}
-                onMouseOut={e => (e.currentTarget.style.backgroundColor = '#A0717F')}>
+                className="btn-rose btn-shine press flex-1 px-6 py-3.5 rounded-full text-[11px] font-bold uppercase tracking-[0.2em] disabled:opacity-60 flex items-center justify-center gap-2">
                 Update Password
               </button>
             </div>

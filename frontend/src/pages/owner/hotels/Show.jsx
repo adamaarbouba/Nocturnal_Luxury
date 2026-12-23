@@ -5,6 +5,7 @@ import Icon from '../../../components/Icon'
 import Alert from '../../../components/Alert'
 import api from '../../../lib/api'
 import { money } from '../format'
+import { HotelArt, PageSkeleton, Panel, Pill, btnGhost, btnPrimary, td, th } from '../ui'
 
 // Ports resources/views/owner/hotels/show.blade.php
 export default function HotelShow() {
@@ -33,155 +34,136 @@ export default function HotelShow() {
     }
   }
 
-  if (!hotel) return <Layout><p className="text-[#CFCBCA]">Loading…</p></Layout>
+  if (!hotel) return <Layout><PageSkeleton rows={3} /></Layout>
+
+  const label = 'block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#CFCBCA]/80 mb-2'
+  const info = [
+    ['Location', `${hotel.city}, ${hotel.country}`],
+    ['Email', hotel.email ?? 'N/A'],
+    ['Phone', hotel.phone ?? 'N/A'],
+  ]
 
   return (
     <Layout>
       {/* Header Card */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg p-8 mb-8">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-          <div>
-            <h2 className="text-3xl font-bold text-[#EAD3CD] mb-1">{hotel.name}</h2>
-            <p className="text-[#CFCBCA] text-sm">Manage your hotel information, staff, and rooms</p>
+      <div className="group relative mb-8 overflow-hidden rounded-[2rem] border border-[#EAD3CD]/10 animate-scale-in">
+        <div className="absolute inset-0"><HotelArt hotel={hotel} className="h-full w-full" /></div>
+        <div className="relative flex min-h-[18rem] flex-col justify-end gap-6 p-6 sm:p-10 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <p className="eyebrow">Property</p>
+            <h1 className="display-lg mt-3 break-words">{hotel.name}</h1>
+            <p className="mt-3 text-[#CFCBCA]/90">Manage your hotel information, staff, and rooms</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link to={`/owner/hotels/${hotel.id}/staff`} className="bg-[#A0717F] hover:bg-[#8F6470] text-white font-semibold px-6 py-2 rounded transition text-sm whitespace-nowrap flex items-center gap-2">
-              <Icon name="user" size="sm" className="text-white" />
+          <div className="flex flex-wrap gap-3">
+            <Link to={`/owner/hotels/${hotel.id}/staff`} className={btnPrimary}>
+              <Icon name="user" size="sm" />
               Manage Staff
             </Link>
-            <Link to={`/owner/hotels/${hotel.id}/manage`} className="border border-[#A0717F] text-[#A0717F] hover:bg-[#A0717F] hover:text-white font-semibold px-6 py-2 rounded transition text-sm whitespace-nowrap">
-              Manage Rooms
-            </Link>
-            <Link to="/owner/hotels" className="border border-[#4E3B46] hover:bg-[#2A2729] text-[#CFCBCA] font-semibold px-6 py-2 rounded transition text-sm whitespace-nowrap">
-              Back to Hotels
-            </Link>
+            <Link to={`/owner/hotels/${hotel.id}/manage`} className={btnGhost}>Manage Rooms</Link>
+            <Link to="/owner/hotels" className={btnGhost}>Back to Hotels</Link>
           </div>
         </div>
       </div>
 
       {flash && <Alert variant="success" className="mb-8">{flash}</Alert>}
 
-      {/* Edit Hotel Form (Name + Hourly Wage only) */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg p-8 mb-8">
-        <h3 className="text-2xl font-bold text-[#EAD3CD] mb-6">Edit Hotel</h3>
-        <form onSubmit={submitEdit}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6">
+        {/* Hotel Information Card */}
+        <Panel eyebrow="Overview" title="Hotel Information" className="lg:col-span-3" i={1}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+            {info.map(([k, v]) => (
+              <div key={k} className="min-w-0">
+                <p className="eyebrow !text-[10px]">{k}</p>
+                <p className="mt-1.5 text-lg text-[#EAD3CD] break-words">{v}</p>
+              </div>
+            ))}
             <div>
-              <label htmlFor="name" className="text-[#CFCBCA] font-semibold text-sm">Hotel Name</label>
-              <input
-                type="text"
-                name="name"
-                id="name"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full mt-1 px-4 py-2 border border-[#4E3B46] bg-[#2A2729] text-[#EAD3CD] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#A0717F]"
-              />
-              {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name[0]}</p>}
+              <p className="eyebrow !text-[10px]">Status</p>
+              <p className="mt-2">
+                <Pill tone={hotel.is_verified ? 'green' : 'amber'}>{hotel.is_verified ? 'Verified' : 'Pending'}</Pill>
+              </p>
+            </div>
+            <div className="sm:col-span-2">
+              <p className="eyebrow !text-[10px]">Address</p>
+              <p className="mt-1.5 text-lg text-[#EAD3CD] break-words">{hotel.address ?? 'N/A'}</p>
+            </div>
+            <div className="sm:col-span-2">
+              <p className="eyebrow !text-[10px]">Description</p>
+              <p className="mt-1.5 text-[#CFCBCA] leading-relaxed">{hotel.description ?? 'No description provided'}</p>
             </div>
             <div>
-              <label htmlFor="default_hourly_wage" className="text-[#CFCBCA] font-semibold text-sm">Default Hourly Wage ($)</label>
-              <input
-                type="number"
-                name="default_hourly_wage"
-                id="default_hourly_wage"
-                value={form.default_hourly_wage}
-                onChange={(e) => setForm({ ...form, default_hourly_wage: e.target.value })}
-                step="0.01"
-                min="0"
-                placeholder="e.g. 15.00"
-                className="w-full mt-1 px-4 py-2 border border-[#4E3B46] bg-[#2A2729] text-[#EAD3CD] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#A0717F]"
-              />
-              <p className="text-[#4E3B46] text-xs mt-1">Staff will see this when browsing hotels to apply</p>
-              {errors.default_hourly_wage && <p className="text-red-500 text-xs mt-1">{errors.default_hourly_wage[0]}</p>}
+              <p className="eyebrow !text-[10px]">Total Rooms</p>
+              <p className="mt-1 font-serif text-4xl text-gradient-rose">{hotel.rooms?.length ?? 0}</p>
+            </div>
+            <div>
+              <p className="eyebrow !text-[10px]">Rating</p>
+              <p className="mt-1 font-serif text-4xl text-[#EAD3CD]">{hotel.rating ?? 'N/A'}<span className="text-lg text-[#CFCBCA]/70">/5.0</span></p>
+            </div>
+            <div className="sm:col-span-2">
+              <p className="eyebrow !text-[10px]">Default Hourly Wage</p>
+              <p className="mt-1 font-serif text-3xl font-semibold text-gradient-rose">
+                {hotel.default_hourly_wage ? `$${money(hotel.default_hourly_wage)}/hr` : 'Not set'}
+              </p>
             </div>
           </div>
-          <button type="submit" className="bg-[#2A2729] hover:bg-[#4E3B46] border border-[#4E3B46] text-[#EAD3CD] font-semibold px-6 py-2 rounded transition text-sm">
-            Save Changes
-          </button>
-        </form>
-      </div>
+        </Panel>
 
-      {/* Hotel Information Card */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg p-8 mb-8">
-        <h3 className="text-2xl font-bold text-[#EAD3CD] mb-6">Hotel Information</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          <div>
-            <p className="text-[#CFCBCA] font-semibold text-sm">Location</p>
-            <p className="text-[#EAD3CD] text-lg mt-1">{hotel.city}, {hotel.country}</p>
-          </div>
-          <div>
-            <p className="text-[#CFCBCA] font-semibold text-sm">Email</p>
-            <p className="text-[#EAD3CD] text-lg mt-1">{hotel.email ?? 'N/A'}</p>
-          </div>
-          <div>
-            <p className="text-[#CFCBCA] font-semibold text-sm">Phone</p>
-            <p className="text-[#EAD3CD] text-lg mt-1">{hotel.phone ?? 'N/A'}</p>
-          </div>
-          <div>
-            <p className="text-[#CFCBCA] font-semibold text-sm">Status</p>
-            <p className="text-[#EAD3CD] text-lg mt-1">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-[#A0717F] border border-[#A0717F] bg-[#2A2729]">
-                {hotel.is_verified ? 'Verified' : 'Pending'}
-              </span>
-            </p>
-          </div>
-          <div className="md:col-span-2">
-            <p className="text-[#CFCBCA] font-semibold text-sm">Address</p>
-            <p className="text-[#EAD3CD] text-lg mt-1">{hotel.address ?? 'N/A'}</p>
-          </div>
-          <div className="md:col-span-2">
-            <p className="text-[#CFCBCA] font-semibold text-sm">Description</p>
-            <p className="text-[#EAD3CD] text-lg mt-1">{hotel.description ?? 'No description provided'}</p>
-          </div>
-          <div>
-            <p className="text-[#CFCBCA] font-semibold text-sm">Total Rooms</p>
-            <p className="text-[#EAD3CD] text-lg mt-1">{hotel.rooms?.length ?? 0}</p>
-          </div>
-          <div>
-            <p className="text-[#CFCBCA] font-semibold text-sm">Rating</p>
-            <p className="text-[#EAD3CD] text-lg mt-1">{hotel.rating ?? 'N/A'}/5.0</p>
-          </div>
-          <div>
-            <p className="text-[#CFCBCA] font-semibold text-sm">Default Hourly Wage</p>
-            <p className="text-lg mt-1 font-semibold text-[#A0717F]">
-              {hotel.default_hourly_wage ? `$${money(hotel.default_hourly_wage)}/hr` : 'Not set'}
-            </p>
-          </div>
-        </div>
+        {/* Edit Hotel Form (Name + Hourly Wage only) */}
+        <Panel eyebrow="Quick Edit" title="Edit Hotel" className="lg:col-span-2 self-start" i={2}>
+          <form onSubmit={submitEdit}>
+            <div className="space-y-6 mb-8">
+              <div>
+                <label htmlFor="name" className={label}>Hotel Name</label>
+                <input
+                  type="text" name="name" id="name" value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  aria-invalid={errors.name ? 'true' : undefined}
+                  className="field"
+                />
+                {errors.name && <p className="shake mt-1.5 text-xs text-rose-300">{errors.name[0]}</p>}
+              </div>
+              <div>
+                <label htmlFor="default_hourly_wage" className={label}>Default Hourly Wage ($)</label>
+                <input
+                  type="number" name="default_hourly_wage" id="default_hourly_wage" value={form.default_hourly_wage}
+                  onChange={(e) => setForm({ ...form, default_hourly_wage: e.target.value })}
+                  step="0.01" min="0" placeholder="e.g. 15.00"
+                  aria-invalid={errors.default_hourly_wage ? 'true' : undefined}
+                  className="field"
+                />
+                <p className="mt-1.5 text-xs text-[#CFCBCA]/60">Staff will see this when browsing hotels to apply</p>
+                {errors.default_hourly_wage && <p className="shake mt-1.5 text-xs text-rose-300">{errors.default_hourly_wage[0]}</p>}
+              </div>
+            </div>
+            <button type="submit" className="btn-rose btn-shine press w-full rounded-xl px-6 py-3 text-sm font-semibold tracking-wide">
+              Save Changes
+            </button>
+          </form>
+        </Panel>
       </div>
 
       {/* Staff Section */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg p-8 mb-8">
-        <div className="flex justify-between items-center mb-6">
-          <h3 className="text-2xl font-bold text-[#EAD3CD]">Hotel Staff</h3>
-          <Link to={`/owner/hotels/${hotel.id}/staff`} className="text-sm font-semibold hover:underline text-[#A0717F]">
-            Full Staff Management →
-          </Link>
-        </div>
-
+      <Panel
+        eyebrow="Team" title="Hotel Staff" className="mb-6" i={3} flush
+        action={<Link to={`/owner/hotels/${hotel.id}/staff`} className="link-underline text-sm font-semibold text-[#b58290] hover:text-[#EAD3CD] transition-colors">Full Staff Management →</Link>}
+      >
         {hotel.staff?.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-[#2A2729] border-b border-[#4E3B46]">
+          <div className="scroll-x">
+            <table className="w-full min-w-[40rem] text-left">
+              <thead className="border-y border-[#EAD3CD]/10 bg-[#1A1515]/40">
                 <tr>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Name</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Email</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Role</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Hourly Rate</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Status</th>
+                  {['Name', 'Email', 'Role', 'Hourly Rate', 'Status'].map((h) => <th key={h} className={th}>{h}</th>)}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#EAD3CD]/10">
                 {hotel.staff.filter((s) => !s.banned_at).map((staff) => (
-                  <tr key={staff.id} className="border-b border-[#4E3B46] hover:bg-[#2A2729]/50">
-                    <td className="px-6 py-4 text-sm text-[#EAD3CD] font-semibold">{staff.name}</td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{staff.email}</td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{staff.pivot.role.charAt(0).toUpperCase() + staff.pivot.role.slice(1)}</td>
-                    <td className="px-6 py-4 text-sm text-[#A0717F] font-semibold">${money(staff.pivot.hourly_rate)}</td>
-                    <td className="px-6 py-4 text-sm">
-                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold border bg-[#2A2729] ${staff.pivot.is_available ? 'text-green-400 border-green-500' : 'text-red-400 border-red-500'}`}>
-                        {staff.pivot.is_available ? 'Available' : 'Unavailable'}
-                      </span>
+                  <tr key={staff.id} className="transition-colors hover:bg-[#A0717F]/10">
+                    <td className={`${td} font-semibold text-[#EAD3CD]`}>{staff.name}</td>
+                    <td className={td}>{staff.email}</td>
+                    <td className={td}>{staff.pivot.role.charAt(0).toUpperCase() + staff.pivot.role.slice(1)}</td>
+                    <td className={`${td} font-semibold text-[#e3b9c4]`}>${money(staff.pivot.hourly_rate)}</td>
+                    <td className={td}>
+                      <Pill tone={staff.pivot.is_available ? 'green' : 'red'}>{staff.pivot.is_available ? 'Available' : 'Unavailable'}</Pill>
                     </td>
                   </tr>
                 ))}
@@ -189,45 +171,36 @@ export default function HotelShow() {
             </table>
           </div>
         ) : (
-          <p className="text-[#CFCBCA] text-center py-8">No staff assigned to this hotel yet.</p>
+          <p className="px-6 pb-10 pt-4 text-center text-[#CFCBCA]">No staff assigned to this hotel yet.</p>
         )}
-      </div>
+      </Panel>
 
       {/* Receptionists Section */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg p-8">
-        <h3 className="text-2xl font-bold text-[#EAD3CD] mb-6">Receptionists</h3>
-
+      <Panel eyebrow="Front Desk" title="Receptionists" i={4} flush>
         {hotel.receptionists?.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-[#2A2729] border-b border-[#4E3B46]">
+          <div className="scroll-x">
+            <table className="w-full min-w-[36rem] text-left">
+              <thead className="border-y border-[#EAD3CD]/10 bg-[#1A1515]/40">
                 <tr>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Name</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Email</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Phone</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Status</th>
+                  {['Name', 'Email', 'Phone', 'Status'].map((h) => <th key={h} className={th}>{h}</th>)}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#EAD3CD]/10">
                 {hotel.receptionists.filter((r) => r.user && !r.user.banned_at).map((receptionist) => (
-                  <tr key={receptionist.id} className="border-b border-[#4E3B46] hover:bg-[#2A2729]/50">
-                    <td className="px-6 py-4 text-sm text-[#EAD3CD] font-semibold">{receptionist.user.name}</td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{receptionist.user.email}</td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{receptionist.user.phone ?? 'N/A'}</td>
-                    <td className="px-6 py-4 text-sm">
-                      <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-blue-400 border border-blue-500 bg-[#2A2729]">
-                        Active
-                      </span>
-                    </td>
+                  <tr key={receptionist.id} className="transition-colors hover:bg-[#A0717F]/10">
+                    <td className={`${td} font-semibold text-[#EAD3CD]`}>{receptionist.user.name}</td>
+                    <td className={td}>{receptionist.user.email}</td>
+                    <td className={td}>{receptionist.user.phone ?? 'N/A'}</td>
+                    <td className={td}><Pill tone="blue">Active</Pill></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <p className="text-[#CFCBCA] text-center py-8">No receptionists assigned to this hotel yet.</p>
+          <p className="px-6 pb-10 pt-4 text-center text-[#CFCBCA]">No receptionists assigned to this hotel yet.</p>
         )}
-      </div>
+      </Panel>
     </Layout>
   )
 }

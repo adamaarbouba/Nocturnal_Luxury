@@ -5,7 +5,7 @@ import Breadcrumbs from '../../../components/Breadcrumbs'
 import Icon from '../../../components/Icon'
 import Alert from '../../../components/Alert'
 import api from '../../../lib/api'
-import { money } from '../format'
+import { PageHeader, PageSkeleton, Panel, Pill, btnGhost, btnPrimary, td, th } from '../ui'
 
 // Ports resources/views/owner/staff/index.blade.php
 export default function StaffIndex() {
@@ -39,7 +39,9 @@ export default function StaffIndex() {
     }
   }
 
-  if (!hotel) return <Layout><p className="text-[#CFCBCA]">Loading…</p></Layout>
+  if (!hotel) return <Layout><PageSkeleton rows={2} /></Layout>
+
+  const removeBtn = 'font-semibold text-[#e3b9c4] transition hover:text-rose-300'
 
   return (
     <Layout>
@@ -49,73 +51,60 @@ export default function StaffIndex() {
         { label: 'Staff', url: '#' },
       ]} />
 
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
-        <div>
-          <h2 className="text-3xl font-bold text-[#EAD3CD]">Staff — {hotel.name}</h2>
-          <p className="text-[#CFCBCA] mt-1">Manage staff members assigned to this hotel</p>
-        </div>
-        <div className="flex gap-2">
-          <Link to="/owner/staff/applications" className="flex items-center gap-2 bg-[#A0717F] hover:bg-[#8F6470] text-white font-semibold px-5 py-2 rounded-lg transition text-sm shadow-md">
-            <Icon name="user" className="w-4 h-4" /> View Applications
-          </Link>
-          <Link to={`/owner/hotels/${hotel.id}`} className="border border-[#4E3B46] hover:bg-[#2A2729] text-[#CFCBCA] font-semibold px-5 py-2 rounded transition text-sm">
-            ← Back to Hotel
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Team"
+        title={`Staff: ${hotel.name}`}
+        subtitle="Manage staff members assigned to this hotel"
+        actions={
+          <>
+            <Link to="/owner/staff/applications" className={btnPrimary}>
+              <Icon name="user" className="w-4 h-4" /> View Applications
+            </Link>
+            <Link to={`/owner/hotels/${hotel.id}`} className={btnGhost}>← Back to Hotel</Link>
+          </>
+        }
+      />
 
       {flash && <Alert variant="success" className="mb-6">{flash}</Alert>}
 
       {/* Freelance Staff (Cleaners & Inspectors) */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg overflow-hidden mb-8">
-        <div className="px-6 py-4 border-b border-[#4E3B46] bg-[#2A2729]">
-          <h3 className="text-lg font-semibold text-[#EAD3CD]">Freelance Staff (Cleaners & Inspectors)</h3>
-        </div>
-
+      <Panel eyebrow="Freelance" title="Freelance Staff (Cleaners & Inspectors)" className="mb-8" flush i={1}>
         {hotel.staff?.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-[#2A2729] border-b border-[#4E3B46]">
+          <div className="scroll-x">
+            <table className="w-full min-w-[52rem] text-left">
+              <thead className="border-y border-[#EAD3CD]/10 bg-[#1A1515]/40">
                 <tr>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Name</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Email</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Role</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Hourly Rate</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Status</th>
-                  <th className="px-6 py-3 text-center text-xs font-semibold text-[#CFCBCA]">Actions</th>
+                  {['Name', 'Email', 'Role', 'Hourly Rate', 'Status'].map((h) => <th key={h} className={th}>{h}</th>)}
+                  <th className={`${th} text-center`}>Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#EAD3CD]/10">
                 {hotel.staff.map((staff) => (
-                  <tr key={staff.id} className="border-b border-[#4E3B46] hover:bg-[#2A2729]/50">
-                    <td className="px-6 py-4 text-sm text-[#EAD3CD] font-semibold">{staff.name}</td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{staff.email}</td>
-                    <td className="px-6 py-4 text-sm">
-                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold border bg-[#2A2729] ${staff.pivot.role === 'cleaner' ? 'text-blue-400 border-blue-500' : 'text-purple-400 border-purple-500'}`}>
+                  <tr key={staff.id} className="transition-colors hover:bg-[#A0717F]/10">
+                    <td className={`${td} font-semibold text-[#EAD3CD]`}>{staff.name}</td>
+                    <td className={td}>{staff.email}</td>
+                    <td className={td}>
+                      <Pill tone={staff.pivot.role === 'cleaner' ? 'blue' : 'violet'}>
                         {staff.pivot.role.charAt(0).toUpperCase() + staff.pivot.role.slice(1)}
-                      </span>
+                      </Pill>
                     </td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">
+                    <td className={td}>
                       <div className="flex items-center gap-2">
-                        <span className="text-[#CFCBCA]">$</span>
+                        <span>$</span>
                         <input type="number" step="0.01" min="0"
                           defaultValue={staff.pivot.hourly_rate}
                           onChange={(e) => setWages({ ...wages, [staff.id]: e.target.value })}
-                          className="w-20 px-2 py-1 border border-[#4E3B46] bg-[#2A2729] text-[#EAD3CD] rounded text-sm focus:outline-none focus:ring-1 focus:ring-[#A0717F]" />
-                        <button onClick={() => saveWage(staff.id)} className="text-xs text-[#EAD3CD] bg-[#4E3B46] hover:bg-[#68525F] px-2 py-1 rounded transition">
+                          className="field !w-24 !px-3 !py-1.5 !text-sm" />
+                        <button onClick={() => saveWage(staff.id)} className="press rounded-lg border border-[#b58290]/40 bg-[#A0717F]/15 px-3 py-1.5 text-xs font-semibold text-[#EAD3CD] transition hover:bg-[#A0717F]/35">
                           Save
                         </button>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm">
-                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold border bg-[#2A2729] ${staff.pivot.is_available ? 'text-green-400 border-green-500' : 'text-red-400 border-red-500'}`}>
-                        {staff.pivot.is_available ? 'Available' : 'Unavailable'}
-                      </span>
+                    <td className={td}>
+                      <Pill tone={staff.pivot.is_available ? 'green' : 'red'}>{staff.pivot.is_available ? 'Available' : 'Unavailable'}</Pill>
                     </td>
-                    <td className="px-6 py-4 text-center">
-                      <button onClick={() => removeStaff(staff.id, staff.name)} className="text-[#A0717F] hover:text-red-500 text-sm font-semibold transition">
-                        Remove
-                      </button>
+                    <td className={`${td} text-center`}>
+                      <button onClick={() => removeStaff(staff.id, staff.name)} className={removeBtn}>Remove</button>
                     </td>
                   </tr>
                 ))}
@@ -123,45 +112,32 @@ export default function StaffIndex() {
             </table>
           </div>
         ) : (
-          <div className="px-6 py-12 text-center">
+          <div className="px-6 pb-12 pt-4 text-center">
             <p className="text-[#CFCBCA]">No freelance staff assigned yet. Staff can apply from their dashboards.</p>
           </div>
         )}
-      </div>
+      </Panel>
 
       {/* Receptionists */}
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#4E3B46] bg-[#2A2729]">
-          <h3 className="text-lg font-semibold text-[#EAD3CD]">Receptionists</h3>
-        </div>
-
+      <Panel eyebrow="Front Desk" title="Receptionists" flush i={2}>
         {hotel.receptionists?.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-[#2A2729] border-b border-[#4E3B46]">
+          <div className="scroll-x">
+            <table className="w-full min-w-[40rem] text-left">
+              <thead className="border-y border-[#EAD3CD]/10 bg-[#1A1515]/40">
                 <tr>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Name</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Email</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Phone</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-[#CFCBCA]">Status</th>
-                  <th className="px-6 py-3 text-center text-xs font-semibold text-[#CFCBCA]">Actions</th>
+                  {['Name', 'Email', 'Phone', 'Status'].map((h) => <th key={h} className={th}>{h}</th>)}
+                  <th className={`${th} text-center`}>Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#EAD3CD]/10">
                 {hotel.receptionists.filter((r) => r.user && !r.user.banned_at).map((receptionist) => (
-                  <tr key={receptionist.id} className="border-b border-[#4E3B46] hover:bg-[#2A2729]/50">
-                    <td className="px-6 py-4 text-sm text-[#EAD3CD] font-semibold">{receptionist.user.name}</td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{receptionist.user.email}</td>
-                    <td className="px-6 py-4 text-sm text-[#CFCBCA]">{receptionist.user.phone ?? 'N/A'}</td>
-                    <td className="px-6 py-4 text-sm">
-                      <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold border border-blue-500 text-blue-400 bg-[#2A2729]">
-                        Active
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <button onClick={() => removeStaff(receptionist.user.id, receptionist.user.name)} className="text-[#A0717F] hover:text-red-500 text-sm font-semibold transition">
-                        Remove
-                      </button>
+                  <tr key={receptionist.id} className="transition-colors hover:bg-[#A0717F]/10">
+                    <td className={`${td} font-semibold text-[#EAD3CD]`}>{receptionist.user.name}</td>
+                    <td className={td}>{receptionist.user.email}</td>
+                    <td className={td}>{receptionist.user.phone ?? 'N/A'}</td>
+                    <td className={td}><Pill tone="blue">Active</Pill></td>
+                    <td className={`${td} text-center`}>
+                      <button onClick={() => removeStaff(receptionist.user.id, receptionist.user.name)} className={removeBtn}>Remove</button>
                     </td>
                   </tr>
                 ))}
@@ -169,11 +145,11 @@ export default function StaffIndex() {
             </table>
           </div>
         ) : (
-          <div className="px-6 py-12 text-center">
+          <div className="px-6 pb-12 pt-4 text-center">
             <p className="text-[#CFCBCA]">No receptionists assigned yet. Receptionists can apply from their dashboards.</p>
           </div>
         )}
-      </div>
+      </Panel>
     </Layout>
   )
 }

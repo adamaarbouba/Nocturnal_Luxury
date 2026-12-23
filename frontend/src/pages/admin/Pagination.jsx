@@ -1,39 +1,37 @@
-// Ports Laravel's paginator links() for admin pages, styled per users/index.blade.php .pagination CSS.
+// Ports Laravel's paginator links() for admin pages, restyled in the Nocturnal Luxury glass language.
 export default function Pagination({ paginator, onPage }) {
   if (!paginator || paginator.last_page <= 1) return null
 
   const { current_page: current, last_page: last } = paginator
   const pages = Array.from({ length: last }, (_, i) => i + 1)
 
-  const base = {
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    minWidth: '2.5rem', height: '2.5rem', padding: '0 0.75rem',
-    fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.1em',
-    border: '1px solid #4E3B46', borderRadius: '0.75rem',
-    transition: 'all 0.3s ease', color: '#CFCBCA', backgroundColor: '#2A2729', cursor: 'pointer',
-  }
-  const active = { ...base, backgroundColor: '#A0717F', color: '#FFFFFF', borderColor: '#A0717F', boxShadow: '0 4px 12px rgba(160, 113, 127, 0.3)', cursor: 'default' }
-  const disabled = { ...base, opacity: 0.3, cursor: 'not-allowed', backgroundColor: 'transparent' }
+  const base = 'press flex items-center justify-center min-w-10 h-10 px-3 rounded-xl border text-xs font-bold uppercase tracking-widest transition-all duration-300'
+  const idle = 'border-[#EAD3CD]/12 bg-[#1A1515]/30 text-[#CFCBCA] hover:border-[#b58290]/60 hover:text-[#EAD3CD] hover:bg-[#A0717F]/10 cursor-pointer'
+  const active = 'btn-rose border-transparent text-white cursor-default'
+  const off = 'border-[#EAD3CD]/8 text-[#CFCBCA]/30 cursor-not-allowed'
 
   return (
-    <ul style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', flexWrap: 'wrap', listStyle: 'none' }}>
-      <li>
-        <button type="button" style={current === 1 ? disabled : base} disabled={current === 1} onClick={() => onPage(current - 1)}>
-          &lsaquo;
-        </button>
-      </li>
-      {pages.map((p) => (
-        <li key={p}>
-          <button type="button" style={p === current ? active : base} disabled={p === current} onClick={() => onPage(p)}>
-            {p}
+    <nav aria-label="Pagination" className="flex flex-col items-center gap-3">
+      <ul className="flex gap-2 justify-center flex-wrap list-none p-0 m-0">
+        <li>
+          <button type="button" aria-label="Previous page" className={`${base} ${current === 1 ? off : idle}`} disabled={current === 1} onClick={() => onPage(current - 1)}>
+            &lsaquo;
           </button>
         </li>
-      ))}
-      <li>
-        <button type="button" style={current === last ? disabled : base} disabled={current === last} onClick={() => onPage(current + 1)}>
-          &rsaquo;
-        </button>
-      </li>
-    </ul>
+        {pages.map((p) => (
+          <li key={p}>
+            <button type="button" aria-current={p === current ? 'page' : undefined} className={`${base} ${p === current ? active : idle}`} disabled={p === current} onClick={() => onPage(p)}>
+              {p}
+            </button>
+          </li>
+        ))}
+        <li>
+          <button type="button" aria-label="Next page" className={`${base} ${current === last ? off : idle}`} disabled={current === last} onClick={() => onPage(current + 1)}>
+            &rsaquo;
+          </button>
+        </li>
+      </ul>
+      <p className="text-[10px] uppercase text-[#CFCBCA]/50" style={{ letterSpacing: '0.24em' }}>Page {current} of {last}</p>
+    </nav>
   )
 }

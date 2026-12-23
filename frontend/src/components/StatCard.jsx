@@ -1,24 +1,25 @@
 export default function StatCard({ icon, trend, label, value, footer }) {
   return (
-    <div className="bg-[#383537] border border-[#4E3B46] rounded-2xl p-6 shadow-sm flex items-center gap-5 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-      <div className="flex items-start justify-between mb-4">
-        {icon && (
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg" style={{ backgroundColor: '#D9B5C4', color: 'white' }}>
+    <div className="group glass hairline hover-lift card-glow relative overflow-hidden rounded-2xl p-6 animate-fade-up">
+      <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-[#A0717F]/20 blur-3xl transition-opacity duration-500 opacity-60 group-hover:opacity-100" />
+      <div className="relative flex items-start justify-between gap-3 mb-5">
+        {icon ? (
+          <div className="btn-rose inline-flex items-center justify-center w-12 h-12 rounded-xl shrink-0 transition-transform duration-500 group-hover:rotate-6 group-hover:scale-105">
             {icon}
           </div>
-        )}
+        ) : <span />}
 
         {trend && (
-          <span className={`text-xs font-semibold px-2 py-1 rounded-full ${trend.positive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-            {trend.text}
+          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${trend.positive ? 'bg-emerald-400/10 text-emerald-300 border-emerald-300/25' : 'bg-rose-500/10 text-rose-300 border-rose-300/30'}`}>
+            {trend.positive ? '↑ ' : '↓ '}{trend.text}
           </span>
         )}
       </div>
 
-      <h3 className="text-sm font-semibold text-[#1A1515] mb-1">{label}</h3>
-      <p className="text-3xl font-bold text-[#1A1515]">{value}</p>
+      <h3 className="relative font-sans text-[11px] font-semibold uppercase mb-1.5 text-[#CFCBCA]/70" style={{ letterSpacing: '0.2em' }}>{label}</h3>
+      <p className="relative font-serif text-4xl lg:text-5xl font-semibold text-[#EAD3CD] leading-none">{value}</p>
 
-      {footer && <p className="text-xs text-[#1A1515] mt-3">{footer}</p>}
+      {footer && <p className="relative text-xs text-[#CFCBCA]/70 mt-4 pt-3 border-t border-[#EAD3CD]/10">{footer}</p>}
     </div>
   )
 }

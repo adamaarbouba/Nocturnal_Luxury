@@ -1,7 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Layout from '../../components/Layout'
+import Breadcrumbs from '../../components/Breadcrumbs'
+import Icon from '../../components/Icon'
 import api from '../../lib/api'
+import ErrorState from '../../components/ErrorState'
+import { loadErrorMessage } from '../../lib/errors'
+import { Aurora, CountUp, EmptyState, Label, PageHeader, PageSkeleton, Pill } from '../admin/ui'
 
 // Ports resources/views/cleaner/dashboard.blade.php
 export default function CleanerDashboard() {
@@ -9,22 +14,29 @@ export default function CleanerDashboard() {
   const [staffRoles, setStaffRoles] = useState([])
   const [rooms, setRooms] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoading(true)
+    setError(null)
     api.get('/cleaner/dashboard').then(res => {
       const { staffRoles, roomsNeedsCleaning } = res.data
       if (!staffRoles.length) { navigate('/staff/hotels'); return }
       setStaffRoles(staffRoles)
       setRooms(roomsNeedsCleaning)
-    }).finally(() => setLoading(false))
+    }).catch(err => setError(loadErrorMessage(err))).finally(() => setLoading(false))
   }, [navigate])
 
-  if (loading) return <Layout><p className="text-[#CFCBCA] text-center py-12">Loading…</p></Layout>
+  useEffect(() => { load() }, [load])
+
+  if (error) return <Layout><Aurora /><ErrorState message={error} onRetry={load} /></Layout>
+  if (loading) return <Layout><Aurora /><PageSkeleton cards={0} rows={3} label="Loading tasks" /></Layout>
   if (!staffRoles.length) {
     return (
       <Layout>
-        <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow p-6 text-center">
-          <p className="text-[#CFCBCA]">You have not been assigned to any hotel yet.</p>
+        <Aurora />
+        <div className="relative z-10 glass hairline rounded-3xl">
+          <EmptyState icon="briefcase" title="No assignment yet">You have not been assigned to any hotel yet.</EmptyState>
         </div>
       </Layout>
     )
@@ -32,60 +44,61 @@ export default function CleanerDashboard() {
 
   return (
     <Layout>
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg p-6 mb-8 border-t-4 border-t-[#A0717F]">
-        <h3 className="text-sm font-semibold text-[#EAD3CD]">Rooms Needing Cleaning</h3>
-        <p className="text-3xl font-bold mt-2 text-[#A0717F]">{rooms.length}</p>
-      </div>
+      <Aurora />
+      <div className="relative z-10">
+        <Breadcrumbs links={[{ label: 'Cleaner Dashboard', url: '/cleaner/dashboard' }]} />
 
-      <div className="bg-[#383537] border border-[#4E3B46] rounded-lg shadow-lg overflow-hidden">
-        <div className="bg-[#2A2729] border-b border-[#4E3B46] px-6 py-4">
-          <h3 className="text-lg font-semibold text-[#EAD3CD]">Assigned Cleaning Tasks</h3>
-        </div>
+        <PageHeader eyebrow="Housekeeping" title="Assigned Cleaning Tasks">
+          <div className="glass hairline rounded-2xl px-7 py-4 flex items-center gap-5">
+            <span className="w-12 h-12 rounded-xl btn-rose inline-flex items-center justify-center"><Icon name="sparkles" className="w-6! h-6!" /></span>
+            <div>
+              <Label>Rooms Needing Cleaning</Label>
+              <p className="font-serif text-4xl font-semibold text-gradient-rose leading-none mt-1"><CountUp value={rooms.length} duration={900} /></p>
+            </div>
+          </div>
+        </PageHeader>
 
         {rooms.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-[#2A2729] border-b border-[#4E3B46]">
-                <tr>
-                  <th className="px-6 py-3 text-sm font-semibold text-[#CFCBCA]">Hotel</th>
-                  <th className="px-6 py-3 text-sm font-semibold text-[#CFCBCA]">Room Number</th>
-                  <th className="px-6 py-3 text-sm font-semibold text-[#CFCBCA]">Room Type</th>
-                  <th className="px-6 py-3 text-sm font-semibold text-[#CFCBCA]">Capacity</th>
-                  <th className="px-6 py-3 text-sm font-semibold text-[#CFCBCA]">Last Guest</th>
-                  <th className="px-6 py-3 text-sm font-semibold text-[#CFCBCA]">Status</th>
-                  <th className="px-6 py-3 text-center text-sm font-semibold text-[#CFCBCA]">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rooms.map(room => {
-                  const lastGuest = room.booking_items?.at(-1)?.booking?.user?.name
-                  return (
-                    <tr key={room.id} className="border-b border-[#4E3B46] hover:bg-[#2A2729]/50">
-                      <td className="px-6 py-4 text-[#A0717F] font-semibold">{room.hotel.name}</td>
-                      <td className="px-6 py-4 font-semibold text-[#EAD3CD]">{room.room_number}</td>
-                      <td className="px-6 py-4 text-[#CFCBCA]">{room.room_type}</td>
-                      <td className="px-6 py-4 text-[#CFCBCA]">{room.capacity} guests</td>
-                      <td className="px-6 py-4 text-[#CFCBCA]">{lastGuest || '—'}</td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border border-[#A0717F] text-[#A0717F] bg-[#2A2729]">
-                          Cleaning
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <Link to={`/cleaner/rooms/${room.id}/complete`}
-                          className="bg-[#4E3B46] hover:bg-[#68525F] text-[#EAD3CD] px-4 py-2 rounded transition inline-block">
-                          Mark as Complete
-                        </Link>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {rooms.map((room, i) => {
+              const lastGuest = room.booking_items?.at(-1)?.booking?.user?.name
+              return (
+                <article key={room.id} className="glass hairline hover-lift card-glow rounded-3xl p-7 flex flex-col relative overflow-hidden animate-fade-up" style={{ '--i': Math.min(i, 8) }}>
+                  <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-[#A0717F]/15 blur-3xl" />
+                  <div className="relative flex items-start justify-between gap-3 mb-6">
+                    <div className="min-w-0">
+                      <Label className="mb-2 truncate">{room.hotel.name}</Label>
+                      <p className="font-serif text-5xl font-semibold text-[#EAD3CD] leading-none">{room.room_number}</p>
+                    </div>
+                    <Pill tone="pending" pulse>Cleaning</Pill>
+                  </div>
+
+                  <dl className="relative grid grid-cols-2 gap-4 pb-6 mb-6 border-b border-[#EAD3CD]/10">
+                    <div>
+                      <dt className="text-[10px] font-bold uppercase text-[#CFCBCA]/55" style={{ letterSpacing: '0.2em' }}>Room Type</dt>
+                      <dd className="text-sm text-[#EAD3CD] mt-1 capitalize">{room.room_type}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] font-bold uppercase text-[#CFCBCA]/55" style={{ letterSpacing: '0.2em' }}>Capacity</dt>
+                      <dd className="text-sm text-[#EAD3CD] mt-1">{room.capacity} guests</dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="text-[10px] font-bold uppercase text-[#CFCBCA]/55" style={{ letterSpacing: '0.2em' }}>Last Guest</dt>
+                      <dd className="text-sm text-[#EAD3CD] mt-1">{lastGuest || '-'}</dd>
+                    </div>
+                  </dl>
+
+                  <Link to={`/cleaner/rooms/${room.id}/complete`}
+                    className="btn-rose btn-shine press relative mt-auto w-full text-center px-5 py-3.5 rounded-xl text-[11px] font-bold uppercase flex items-center justify-center gap-2" style={{ letterSpacing: '0.2em' }}>
+                    <Icon name="check" className="w-4! h-4!" /> Mark as Complete
+                  </Link>
+                </article>
+              )
+            })}
           </div>
         ) : (
-          <div className="px-6 py-12 text-center">
-            <p className="text-[#EAD3CD] text-lg">All rooms are clean. Great job! 🎉</p>
+          <div className="glass hairline rounded-3xl">
+            <EmptyState icon="sparkles" title="All rooms are clean. Great job! 🎉">Every room on your list is ready for the next guest.</EmptyState>
           </div>
         )}
       </div>

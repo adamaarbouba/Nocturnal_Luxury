@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../../lib/api'
 import Layout from '../../components/Layout'
+import { Ambient, PageHeader } from '../guest/ui'
 
 export default function ProfileEdit() {
   const navigate = useNavigate()
@@ -35,23 +36,19 @@ export default function ProfileEdit() {
     }
   }
 
+  const lbl = 'block eyebrow !text-[0.62rem] !tracking-[0.25em] mb-2.5'
+  const inv = (m) => (m ? { 'aria-invalid': 'true' } : {})
+
   return (
     <Layout>
-      {/* Main Content */}
-      <div style={{ backgroundColor: 'transparent', minHeight: '100vh' }}>
-        <div className="max-w-3xl mx-auto px-4 py-12">
-          {/* Header */}
-          <div className="mb-8">
-            <Link to="/profile"
-              className="text-[#A0717F] hover:text-[#EAD3CD] text-sm font-semibold mb-4 inline-block">
-              ← Back to Profile
-            </Link>
-            <h2 className="text-3xl font-bold text-[#EAD3CD]">Edit Profile</h2>
-          </div>
+      <div className="relative">
+        <Ambient />
+        <div className="relative max-w-2xl mx-auto">
+          <PageHeader eyebrow="Your Profile" title={<>Edit <span className="text-gradient-rose">Profile</span></>}
+            actions={<Link to="/profile" className="link-underline text-sm font-semibold text-[#d9b0bb] hover:text-[#EAD3CD] transition-colors">← Back to Profile</Link>} />
 
           {allErrors.length > 0 && (
-            <div className="border rounded-lg p-4 mb-8"
-              style={{ backgroundColor: 'rgba(255, 142, 139, 0.1)', borderColor: '#4E3B46', color: '#ff8e8b' }}>
+            <div className="shake rounded-2xl p-5 mb-8 border border-rose-300/30 bg-rose-500/10 text-[#ff8e8b]" role="alert">
               <h3 className="font-semibold mb-3">Please fix the following errors:</h3>
               <ul className="list-disc list-inside space-y-1">
                 {allErrors.map((error, i) => <li key={i}>{error}</li>)}
@@ -60,46 +57,30 @@ export default function ProfileEdit() {
           )}
 
           {/* Edit Form */}
-          <form onSubmit={handleSubmit}
-            className="rounded-2xl shadow-sm p-8 border border-transparent hover:shadow-lg transition"
-            style={{ backgroundColor: '#383537' }}>
-            {/* Full Name */}
+          <form onSubmit={handleSubmit} className="animate-fade-up glass-strong hairline rounded-[1.75rem] p-6 sm:p-10" style={{ '--i': 2 }}>
             <div className="mb-6">
-              <label htmlFor="name" className="block text-sm font-semibold text-[#CFCBCA] mb-2">Full Name</label>
-              <input type="text" name="name" id="name" value={form.name} onChange={set('name')}
-                className={`w-full px-4 py-2 rounded-lg focus:ring-2 focus:border-transparent outline-none transition ${errors.name ? 'border-[#ff8e8b]' : ''}`}
-                style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729', color: '#CFCBCA' }} required />
-              {errors.name && <p className="text-[#ff8e8b] text-sm mt-2">{errors.name[0]}</p>}
+              <label htmlFor="name" className={lbl}>Full Name</label>
+              <input type="text" name="name" id="name" value={form.name} onChange={set('name')} className="field" {...inv(errors.name)} required />
+              {errors.name && <p className="animate-fade-up text-[#ff8e8b] text-sm mt-2">{errors.name[0]}</p>}
             </div>
 
-            {/* Email Address */}
             <div className="mb-6">
-              <label htmlFor="email" className="block text-sm font-semibold text-[#CFCBCA] mb-2">Email Address</label>
-              <input type="email" name="email" id="email" value={form.email} onChange={set('email')}
-                className={`w-full px-4 py-2 rounded-lg focus:ring-2 focus:border-transparent outline-none transition ${errors.email ? 'border-[#ff8e8b]' : ''}`}
-                style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729', color: '#CFCBCA' }} required />
-              {errors.email && <p className="text-[#ff8e8b] text-sm mt-2">{errors.email[0]}</p>}
+              <label htmlFor="email" className={lbl}>Email Address</label>
+              <input type="email" name="email" id="email" value={form.email} onChange={set('email')} className="field" {...inv(errors.email)} required />
+              {errors.email && <p className="animate-fade-up text-[#ff8e8b] text-sm mt-2">{errors.email[0]}</p>}
             </div>
 
-            {/* Phone Number */}
             <div className="mb-8">
-              <label htmlFor="phone" className="block text-sm font-semibold text-[#CFCBCA] mb-2">Phone Number</label>
-              <input type="text" name="phone" id="phone" value={form.phone} onChange={set('phone')}
-                className="w-full px-4 py-2 rounded-lg focus:ring-2 focus:border-transparent outline-none transition"
-                style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729', color: '#CFCBCA' }} />
+              <label htmlFor="phone" className={lbl}>Phone Number</label>
+              <input type="text" name="phone" id="phone" value={form.phone} onChange={set('phone')} className="field" />
             </div>
 
-            {/* Buttons */}
-            <div className="flex gap-4 pt-6" style={{ borderTop: '1px solid #4E3B46' }}>
-              <Link to="/profile" className="flex-1 text-center px-6 py-3 rounded-lg transition"
-                style={{ border: '1px solid #4E3B46', backgroundColor: '#2A2729', color: '#CFCBCA' }}>
+            <div className="flex flex-col-reverse sm:flex-row gap-4 pt-7 border-t border-[#EAD3CD]/10">
+              <Link to="/profile" className="press btn-shine flex-1 text-center px-6 py-3.5 rounded-full text-[11px] font-bold uppercase tracking-[0.2em] text-[#EAD3CD] bg-[#EAD3CD]/5 border border-[#EAD3CD]/15 hover:bg-[#EAD3CD]/10 hover:border-[#b58290]/50">
                 Cancel
               </Link>
               <button type="submit" disabled={saving}
-                className="flex-1 text-white font-semibold px-6 py-3 rounded-lg transition"
-                style={{ backgroundColor: '#A0717F' }}
-                onMouseOver={e => (e.currentTarget.style.backgroundColor = '#8F6470')}
-                onMouseOut={e => (e.currentTarget.style.backgroundColor = '#A0717F')}>
+                className="btn-rose btn-shine press flex-1 px-6 py-3.5 rounded-full text-[11px] font-bold uppercase tracking-[0.2em] disabled:opacity-60 flex items-center justify-center gap-2">
                 Save Changes
               </button>
             </div>
