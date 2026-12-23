@@ -1,23 +1,26 @@
 const variants = {
-  primary: 'bg-[#A0717F] text-white hover:bg-[#8F6470] hover:shadow-lg',
-  secondary: 'text-[#CFCBCA] border border-[#4E3B46] hover:bg-[#383537]',
-  outline: 'bg-transparent text-[#A0717F] border border-[#A0717F] hover:bg-[#A0717F] hover:text-white',
-  subtle: 'bg-transparent text-[#CFCBCA] hover:text-[#EAD3CD]',
+  primary: 'btn-rose btn-shine',
+  secondary: 'text-[#EAD3CD] bg-[#EAD3CD]/5 border border-[#EAD3CD]/15 hover:bg-[#EAD3CD]/10 hover:border-[#b58290]/50 btn-shine',
+  outline: 'bg-transparent text-[#d9b0bb] border border-[#A0717F] hover:bg-[#A0717F] hover:text-white hover:shadow-[0_10px_30px_-10px_rgba(160,113,127,0.7)]',
+  subtle: 'bg-transparent text-[#CFCBCA] hover:text-[#EAD3CD] hover:bg-[#EAD3CD]/5',
 }
 
 const sizes = {
-  sm: 'px-3 py-1.5 text-sm',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-6 py-3 text-base',
-  xl: 'px-8 py-4 text-lg',
+  sm: 'px-3.5 py-1.5 text-xs',
+  md: 'px-5 py-2.5 text-sm',
+  lg: 'px-7 py-3 text-sm',
+  xl: 'px-9 py-4 text-base',
 }
 
-export default function Button({ variant = 'primary', size = 'md', rounded = 'rounded-lg', className = '', children, ...props }) {
+// `loading` (optional) shows a spinner and disables the button.
+export default function Button({ variant = 'primary', size = 'md', rounded = 'rounded-lg', className = '', loading = false, disabled, children, ...props }) {
   return (
     <button
-      className={`${variants[variant]} ${sizes[size]} ${rounded} font-medium transition-all duration-200 flex items-center justify-center gap-2 ${className}`}
+      className={`${variants[variant] ?? variants.primary} ${sizes[size] ?? sizes.md} ${rounded} press font-semibold tracking-wide flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
+      disabled={disabled || loading}
       {...props}
     >
+      {loading && <span className="spinner" aria-hidden="true" />}
       {children}
     </button>
   )
